@@ -17,10 +17,10 @@ enum Geometry {
         CGPoint(x: 777.8, y: 391.1), CGPoint(x: 800, y: 432.2), CGPoint(x: 814.4, y: 466.7), CGPoint(x: 831.1, y: 511.1),
         CGPoint(x: 843.3, y: 555.6), CGPoint(x: 848.9, y: 600), CGPoint(x: 843.3, y: 633.3), CGPoint(x: 831.1, y: 657.8),
         CGPoint(x: 811.1, y: 677.8), CGPoint(x: 777.8, y: 697.8), CGPoint(x: 711.1, y: 716.7), CGPoint(x: 622.2, y: 724.4),
-        CGPoint(x: 533.3, y: 722.2), CGPoint(x: 444.4, y: 717.8), CGPoint(x: 391.1, y: 700), CGPoint(x: 353.3, y: 683.3),
-        CGPoint(x: 322.2, y: 677.8), CGPoint(x: 302.2, y: 676.7), CGPoint(x: 291.1, y: 680), CGPoint(x: 283.3, y: 674.4),
-        CGPoint(x: 276.7, y: 666.7), CGPoint(x: 271.1, y: 657.8), CGPoint(x: 266.7, y: 648.9), CGPoint(x: 263.3, y: 640),
-        CGPoint(x: 257.8, y: 600), CGPoint(x: 262.2, y: 511.1), CGPoint(x: 268.9, y: 422.2), CGPoint(x: 273.3, y: 372.2),
+        CGPoint(x: 533.3, y: 722.2), CGPoint(x: 444.4, y: 720), CGPoint(x: 383.3, y: 715.6), CGPoint(x: 361.1, y: 706.7),
+        CGPoint(x: 347.8, y: 701.1), CGPoint(x: 330, y: 692.2), CGPoint(x: 312.2, y: 684.4), CGPoint(x: 294.4, y: 678.9),
+        CGPoint(x: 280, y: 670), CGPoint(x: 267.8, y: 655.6), CGPoint(x: 261.1, y: 642.2), CGPoint(x: 257.8, y: 600),
+        CGPoint(x: 262.2, y: 511.1), CGPoint(x: 268.9, y: 422.2), CGPoint(x: 273.3, y: 372.2),
     ]
     static let head: [CGPoint] = [
         CGPoint(x: 494.4, y: 607.8), CGPoint(x: 476.7, y: 597.8), CGPoint(x: 463.3, y: 584.4), CGPoint(x: 452.2, y: 570),

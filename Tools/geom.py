@@ -15,17 +15,16 @@ SHAPES = dict(
     frontFoot=('ball', (457, 654), (59, 47), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
-    # down to y 650 between the feet. Its lower left, between the head and the back foot, is one convex curve
-    # through the master's edge, measured per row (x 238 at y 580 to 261 at y 614, where the foot starts; set 3 px in from the
-    # first green pixel, which is anti-aliased), then up along the foot's top behind the neck, so the
-    # foot's lit top left shows; the rest of the left runs behind the head.
+    # down to y 650 between the feet. Its lower left, between the head and the back foot, follows the
+    # person's second red outline (traced every 14-16 px): a round corner under the chin, then along
+    # the top of the back foot to the neck.
     shell=('smooth', [(260, 310), (281, 289), (301, 271), (321, 256), (341, 243),
                       (361, 233), (381, 226), (401, 219), (430, 212), (460, 210), (490, 211),
                       (520, 216), (560, 227), (600, 247), (640, 278), (670, 309), (700, 352),
                       (720, 389), (733, 420), (748, 460), (759, 500), (764, 540), (759, 570),
                       (748, 592), (730, 610), (700, 628), (640, 645), (560, 652), (480, 650),
-                      (400, 646), (352, 630), (318, 615),
-                      (290, 610), (272, 609), (262, 612), (255, 607), (249, 600), (244, 592), (240, 584), (237, 576),
+                      (400, 648), (345, 644), (325, 636),
+                      (313, 631), (297, 623), (281, 616), (265, 611), (252, 603), (241, 590), (235, 578),
                       (232, 540), (236, 460), (242, 380), (246, 335)]),
     # Head and neck: one part, from the person's hand-drawn outline over the master (black line,
     # traced at its centre every 14 px). The head's right edge runs down and ends inside the body at
