@@ -21,7 +21,7 @@ enum Painter {
         b.translateBy(x: -g.x, y: -g.y)
 
         let tuckFeet = 1 - 0.35 * f.tuck
-        shaded(b, Geometry.midFoot.bunPath, Palette.Shade.midFoot, top: Geometry.midFoot.top, bottom: Geometry.midFoot.bottom)
+        shaded(b, Geometry.midFoot.path, Palette.Shade.midFoot, top: Geometry.midFoot.top, bottom: Geometry.midFoot.bottom)
 
         // The breath swells the shell and body a little, from the floor up.
         var breathing = b
@@ -29,12 +29,12 @@ enum Painter {
         breathing.scaleBy(x: 1, y: 1 + 0.012 * f.breath)
         breathing.translateBy(x: 0, y: -g.y)
         shaded(breathing, Geometry.body.path, Palette.Shade.body, top: Geometry.body.top, bottom: Geometry.body.bottom)
-        backFoot(b, Geometry.backFootL.squeezed(tuckFeet))
-        backFoot(b, Geometry.backFootR.squeezed(tuckFeet))
+        backFoot(b, Geometry.backFootL.squeezed(tuckFeet), side: -1)
+        backFoot(b, Geometry.backFootR.squeezed(tuckFeet), side: 1)
         shell(breathing, f)
         headLayer(b, f)
         let ff = Geometry.frontFoot.squeezed(tuckFeet)
-        shaded(b, ff.bunPath, Palette.Shade.frontFoot, top: ff.top, bottom: ff.bottom)
+        shaded(b, ff.path, Palette.Shade.frontFoot, top: ff.top, bottom: ff.bottom)
     }
 
     // MARK: Parts
@@ -54,12 +54,13 @@ enum Painter {
         }
     }
 
-    static func backFoot(_ c: GraphicsContext, _ f: Oval) {
-        let g = Palette.Shade.backFootGlow
-        let light = Glow(c: CGPoint(x: f.c.x + f.r.width * g.offset.x, y: f.c.y + f.r.height * g.offset.y),
-                         r: CGSize(width: f.r.width * g.scale.width, height: f.r.height * g.scale.height),
-                         color: g.color, opacity: g.opacity)
-        shaded(c, f.bunPath, Palette.Shade.backFoot, top: f.top, bottom: f.bottom, extra: [light])
+    /// Back feet are dark, with a light rim on their outer edge (bounce light), as in the master.
+    static func backFoot(_ c: GraphicsContext, _ f: Oval, side: CGFloat) {
+        let rim = Palette.Shade.rim
+        let light = Glow(c: CGPoint(x: f.c.x + side * f.r.width * rim.at.x, y: f.c.y + f.r.height * rim.at.y),
+                         r: CGSize(width: f.r.width * rim.r.width, height: f.r.height * rim.r.height),
+                         color: rim.color, opacity: rim.opacity)
+        shaded(c, f.path, Palette.Shade.backFoot, top: f.top, bottom: f.bottom, extra: [light])
     }
 
     static func shell(_ c: GraphicsContext, _ f: Frame) {
@@ -87,7 +88,7 @@ enum Painter {
         }
     }
 
-    /// Chest, neck, head and face move as one, masked once by the shell's front rim,
+    /// Neck, head and face move as one, masked once by the shell's front rim,
     /// so the head can slide into the shell without a seam.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
         c.drawLayer { layer in
@@ -99,8 +100,6 @@ enum Painter {
             layer.rotate(by: .radians(Double(f.tilt)))
             layer.translateBy(x: -pivot.x, y: -pivot.y)
 
-            let chest = Geometry.chest
-            shaded(layer, chest.path, Palette.Shade.chest, top: chest.top, bottom: chest.bottom)
             let neck = Path.smooth(Geometry.neck)
             shaded(layer, neck, Palette.Shade.neck, top: neck.boundingRect.minY, bottom: neck.boundingRect.maxY)
             let head = Path.smooth(Geometry.head)
@@ -197,12 +196,28 @@ enum Painter {
                        top: CGFloat, bottom: CGFloat, extra: [Glow] = []) {
         var p = c
         p.clip(to: path)
-        let y0 = shade.span?.0 ?? top
-        let y1 = shade.span?.1 ?? bottom
-        let x = path.boundingRect.midX
-        p.fill(path, with: .linearGradient(Gradient(stops: shade.stops),
-                                           startPoint: CGPoint(x: x, y: y0),
-                                           endPoint: CGPoint(x: x, y: y1)))
+        let box = path.boundingRect
+        if let rad = shade.radial {
+            // Sphere shading: an elliptical radial gradient from the lit side.
+            let centre = rad.relative
+                ? CGPoint(x: box.midX + rad.c.x * box.width / 2, y: box.midY + rad.c.y * box.height / 2)
+                : rad.c
+            let radii = rad.relative
+                ? CGSize(width: rad.r.width * box.width / 2, height: rad.r.height * box.height / 2)
+                : rad.r
+            var g = p
+            g.translateBy(x: centre.x, y: centre.y)
+            g.scaleBy(x: radii.width, y: radii.height)
+            // Big enough to cover the part in the scaled space; the gradient pads past radius 1.
+            g.fill(Path(CGRect(x: -20, y: -20, width: 40, height: 40)),
+                   with: .radialGradient(Gradient(stops: shade.stops), center: .zero, startRadius: 0, endRadius: 1))
+        } else {
+            let y0 = shade.span?.0 ?? top
+            let y1 = shade.span?.1 ?? bottom
+            p.fill(path, with: .linearGradient(Gradient(stops: shade.stops),
+                                               startPoint: CGPoint(x: box.midX, y: y0),
+                                               endPoint: CGPoint(x: box.midX, y: y1)))
+        }
         for g in shade.glows + extra { glow(p, g) }
     }
 

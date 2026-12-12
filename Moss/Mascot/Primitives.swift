@@ -8,16 +8,6 @@ struct Oval {
     var top: CGFloat { c.y - r.height }
     var bottom: CGFloat { c.y + r.height }
     var path: Path { Path(ellipseIn: rect) }
-
-    /// A foot: a ball resting on the floor, cut flat at the bottom with a base half its width.
-    /// The ellipse is 1.072× taller and cut where its sides are at 60°, so it fills the oval's box.
-    var bunPath: Path {
-        let tall = r.height * 1.072
-        let ball = Path(ellipseIn: CGRect(x: c.x - r.width, y: c.y + 0.072 * r.height - tall,
-                                          width: r.width * 2, height: tall * 2))
-        return ball.intersection(Path(CGRect(x: c.x - r.width - 1, y: top - 1,
-                                             width: r.width * 2 + 2, height: r.height * 2 + 1)))
-    }
 }
 
 /// A soft elliptical light or shade, clipped to the part it belongs to.
@@ -28,12 +18,23 @@ struct Glow {
     let opacity: Double
 }
 
-/// How one part is shaded: a top-to-bottom gradient plus soft glows.
+/// A radial gradient's ellipse. Relative: centre as a fraction of the part's half size from
+/// its middle, radii as a fraction of its half size. Otherwise design-grid units.
+struct Radial {
+    let relative: Bool
+    let c: CGPoint
+    let r: CGSize
+}
+
+/// How one part is shaded: a gradient in the master's light direction plus soft glows.
+/// With `radial`, the part shades like a sphere lit from the upper left; without it,
+/// the gradient runs top to bottom.
 struct PartShade {
-    /// Gradient start and end on the y axis, or nil to use the part's own top and bottom.
+    /// Linear gradient start and end on the y axis, or nil for the part's own top and bottom.
     let span: (CGFloat, CGFloat)?
     let stops: [Gradient.Stop]
     let glows: [Glow]
+    let radial: Radial?
 }
 
 extension Color {
