@@ -75,8 +75,9 @@ SHAPES = dict(
     # so the head can slide into the shell without a seam.
     rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (355, 320), (402, 390), (416, 470), (424, 520),
                       (470, 545), (480, 600), (490, 1100), (-200, 1100)]),
-    # The dark opening at the front of the shell, shown as the head goes in.
-    shellOpening=('oval', (320, 480), (95, 120)),
+    # The opening at the front of the shell the head pulls into. Covered by the head at rest (checked
+    # on 72 points of its edge); inside the shell's outline, with a lip about 10 units wide at the left.
+    shellOpening=('oval', (300, 470), (72, 100)),
     eyeL=('oval', (196, 450), (18.5, 31.5)),   # measured: dark blob boxes, see measure.swift dark
     eyeR=('oval', (318.5, 431), (18, 31)),
     glintL=('oval', (201, 432.5), (6, 6.5)),
@@ -93,8 +94,8 @@ POINTS = dict(
     smileA=(244, 480), smileB=(277.5, 475), smileC1=(252, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
-    tuckShift=(-10, -10),     # tucked, the head also shrinks to 80% about headPivot. Measured: the left
-                              # eye's centre stays 5 units past the shell's outline (its left edge 20)
+    tuckShift=(4, -48),       # tucked, the head also shrinks to 45% about headPivot: it sits inside the
+                              # opening (x 246-403 with the neck, y 391-560), face centre at (302, 465)
     faceCentre=(258, 455),    # eyes look relative to here
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),

@@ -78,7 +78,7 @@ enum Geometry {
         CGPoint(x: 446.7, y: 433.3), CGPoint(x: 462.2, y: 522.2), CGPoint(x: 471.1, y: 577.8), CGPoint(x: 522.2, y: 605.6),
         CGPoint(x: 533.3, y: 666.7), CGPoint(x: 544.4, y: 1222.2), CGPoint(x: -222.2, y: 1222.2),
     ]
-    static let shellOpening = Oval(c: CGPoint(x: 355.6, y: 533.3), r: CGSize(width: 105.6, height: 133.3))
+    static let shellOpening = Oval(c: CGPoint(x: 333.3, y: 522.2), r: CGSize(width: 80, height: 111.1))
     static let eyeL = Oval(c: CGPoint(x: 217.8, y: 500), r: CGSize(width: 20.6, height: 35))
     static let eyeR = Oval(c: CGPoint(x: 353.9, y: 478.9), r: CGSize(width: 20, height: 34.4))
     static let glintL = Oval(c: CGPoint(x: 223.3, y: 480.6), r: CGSize(width: 6.7, height: 7.2))
@@ -94,7 +94,7 @@ enum Geometry {
     static let smileC2 = CGPoint(x: 300, y: 542.2)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
-    static let tuckShift = CGPoint(x: -11.1, y: -11.1)
+    static let tuckShift = CGPoint(x: 4.4, y: -53.3)
     static let faceCentre = CGPoint(x: 286.7, y: 505.6)
     static let designOrigin = CGPoint(x: 116.7, y: 144.4)
     static let designSize = CGPoint(x: 766.7, y: 666.7)
