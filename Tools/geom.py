@@ -11,8 +11,8 @@ SHAPES = dict(
     frontFoot=('oval', (458, 654), (58, 46)),
     shell=('smooth', [(262, 330), (305, 268), (372, 226), (455, 209), (545, 214), (625, 243),
                       (690, 300), (735, 380), (760, 460), (766, 525), (755, 572), (722, 600),
-                      (655, 614), (570, 610), (492, 594), (440, 572), (408, 540), (396, 495),
-                      (365, 425), (300, 360)]),
+                      (655, 614), (570, 610), (492, 594), (440, 580), (380, 565), (310, 530),
+                      (258, 470), (240, 400)]),
     neck=('smooth', [(190, 530), (232, 582), (275, 607), (340, 622), (418, 630), (452, 600),
                      (440, 548), (380, 505), (250, 500)]),
     head=('smooth', [(135, 452), (150, 390), (195, 343), (255, 323), (320, 330), (370, 358),
@@ -27,7 +27,7 @@ SHAPES = dict(
     rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (357, 320), (410, 390), (424, 470),
                       (430, 532), (458, 578), (515, 612), (535, 1100), (-200, 1100)]),
     # The dark opening at the front of the shell, shown as the head goes in.
-    shellOpening=('oval', (365, 470), (55, 100)),
+    shellOpening=('oval', (320, 480), (95, 120)),
     eyeL=('oval', (196, 452), (18, 30)),
     eyeR=('oval', (319, 434), (18, 28)),
     glintL=('oval', (201, 432), (5.5, 5.5)),
@@ -41,6 +41,7 @@ POINTS = dict(
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
     tuckShift=(300, 40),      # how far the head travels to hide fully behind the rim
+    faceCentre=(258, 455),    # eyes look relative to here
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
 )

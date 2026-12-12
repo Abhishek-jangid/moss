@@ -58,7 +58,7 @@ struct CompareView: View {
     /// every expression back and forth, watching for any twitch or jump.
     private var expressionSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Expressions").font(.headline)
+            Text("Expressions and behaviours").font(.headline)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(Expression.allCases) { e in
@@ -71,6 +71,16 @@ struct CompareView: View {
                     }
                 }
             }
+            HStack(spacing: 8) {
+                Button("Hop") { rig.hop() }
+                Button("Tuck") { rig.tuck() }
+                Button("Say hi") { rig.talk() }
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Color(hex: 0x1F927C))
+            Text("Tap his head to hop, his shell to tuck. Drag and his eyes follow.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
             Toggle("Cycle every expression", isOn: $cycling)
                 .onChange(of: cycling) { _, on in rig.cyclesExpressions = on }
             SpringReadout(rig: rig)

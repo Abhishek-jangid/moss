@@ -79,7 +79,7 @@ enum Painter {
         // The opening the head goes into, visible only as the head leaves it.
         if f.tuck > 0.01 {
             glow(inShell, Glow(c: Geometry.shellOpening.c, r: Geometry.shellOpening.r,
-                               color: Palette.opening, opacity: 0.75 * Double(min(1, f.tuck * 1.6))))
+                               color: Palette.opening, opacity: 0.5 * Double(min(1, f.tuck * 1.6))))
         }
     }
 

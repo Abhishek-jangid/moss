@@ -2,7 +2,7 @@ import Foundation
 import CoreGraphics
 
 /// The rig owns time. Screens never animate Moss directly: they set an expression or fire
-/// events on the rig, and the view asks it for one Frame per screen frame.
+/// events (`hop()`, `tuck()`, `talk()`), and the view asks for one Frame per screen frame.
 ///
 /// A plain class on purpose (not observable): it is advanced inside the drawing pass,
 /// and changing observable state there would invalidate the view mid-draw.
@@ -14,9 +14,10 @@ final class MossRig {
     private(set) var expression: Expression = .idle
 
     /// Gate check for step 4: switch through every expression on the rig's own clock.
-    var cyclesExpressions = false {
-        didSet { cycleClock = 0 }
-    }
+    var cyclesExpressions = false { didSet { cycleClock = 0 } }
+
+    /// Reduce Motion keeps expressions and blinks, and drops breath, hops and squash kicks.
+    var reduceMotion = false
 
     private var springs: [Spring] = Channel.allCases.map {
         Spring($0.rest, response: $0.tuning.response, damping: $0.tuning.damping)
@@ -25,12 +26,64 @@ final class MossRig {
     private var cycleClock: Double = 0
     private let cyclePeriod: Double = 1.1
 
+    // Behaviour state, all on the rig's clock.
+    private var breathPhase: Double = 0
+    private var nextBlink: Double = 2
+    private var blinkStart: Double = -10
+    private var doubleBlinkPending = false
+    private var nextGlance: Double = 3
+    private var glanceUntil: Double = 0
+    private var glance = CGPoint.zero
+    private var dragLook: CGPoint?
+    private var flash: (expression: Expression, until: Double)?
+    private var hopPhase: HopPhase = .grounded
+    private var lift: CGFloat = 0
+    private var liftVelocity: CGFloat = 0
+    private var tuckPhase: TuckPhase = .out
+    private var tuckClock: Double = 0
+    private var talkUntil: Double = 0
+    private var talkPhase: Double = 0
+
+    private enum HopPhase { case grounded, anticipating(until: Double), airborne }
+    private enum TuckPhase { case out, goingIn, hidden, peeking, comingOut }
+
     // MARK: Screens call these
 
     func express(_ e: Expression) {
         expression = e
-        for ch in Channel.allCases { springs[ch.rawValue].target = e.target(ch) }
+        flash = nil
     }
+
+    /// Eyes follow a point in design space (a finger), or go back to their own glances.
+    func lookAt(_ p: CGPoint?) {
+        guard let p else { dragLook = nil; return }
+        let hc = Geometry.faceCentre
+        dragLook = CGPoint(x: min(max((p.x - hc.x) / 260, -1), 1),
+                           y: min(max((p.y - hc.y) / 220, -1), 1))
+    }
+
+    /// A ballistic hop: anticipation squash, take-off stretch, gravity, landing squash.
+    func hop() {
+        guard case .grounded = hopPhase, tuckPhase == .out else { return }
+        flash = (.happy, time + 0.9)
+        guard !reduceMotion else { return }
+        hopPhase = .anticipating(until: time + 0.11)
+        springs[Channel.squash.rawValue].kick(2.4)
+    }
+
+    /// In, hidden, a one-eyed peek, then out.
+    func tuck() {
+        guard tuckPhase == .out else { return }
+        tuckPhase = .goingIn
+        tuckClock = 0
+    }
+
+    /// Mouth moves for a while, as if Moss is saying something.
+    func talk(for seconds: Double = 1.8) {
+        talkUntil = time + seconds
+    }
+
+    var isTucked: Bool { tuckPhase != .out }
 
     // MARK: Clock
 
@@ -41,26 +94,145 @@ final class MossRig {
         lastDate = date
         time += dt
 
-        if cyclesExpressions {
-            cycleClock += dt
-            if cycleClock >= cyclePeriod {
-                cycleClock -= cyclePeriod
-                let all = Expression.allCases
-                let next = all[(all.firstIndex(of: expression)! + 1) % all.count]
-                express(next)
-            }
-        }
-
+        cycle(dt)
+        stepTuck(dt)
+        stepGlances()
+        stepHop(dt)
+        setTargets(dt)
         for i in springs.indices { springs[i].step(dt) }
+
+        // Accumulate the phase: the period changes when Moss is sleepy, and computing
+        // sin(time / period) would make the breath jump.
+        let period = expression == .sleepy ? 4.6 : 3.4
+        breathPhase += dt * 2 * .pi / period
+
         lastFrame = makeFrame()
         return lastFrame
     }
 
     func value(_ ch: Channel) -> CGFloat { springs[ch.rawValue].value }
 
+    // MARK: Behaviours
+
+    private func cycle(_ dt: Double) {
+        guard cyclesExpressions else { return }
+        cycleClock += dt
+        if cycleClock >= cyclePeriod {
+            cycleClock -= cyclePeriod
+            let all = Expression.allCases
+            express(all[(all.firstIndex(of: expression)! + 1) % all.count])
+        }
+    }
+
+    private func stepGlances() {
+        guard time >= nextGlance else { return }
+        // Idle glances, sometimes straight back at the viewer.
+        if Double.random(in: 0...1) < 0.3 {
+            glance = .zero
+        } else {
+            glance = CGPoint(x: CGFloat.random(in: -0.9...0.9), y: CGFloat.random(in: -0.45...0.35))
+        }
+        glanceUntil = time + Double.random(in: 0.7...1.5)
+        nextGlance = time + Double.random(in: 2.5...6)
+    }
+
+    private func stepHop(_ dt: Double) {
+        switch hopPhase {
+        case .grounded:
+            break
+        case .anticipating(let until):
+            if time >= until {
+                hopPhase = .airborne
+                liftVelocity = 640
+                springs[Channel.squash.rawValue].kick(-3.0)
+            }
+        case .airborne:
+            liftVelocity -= 3200 * CGFloat(dt)
+            lift += liftVelocity * CGFloat(dt)
+            if lift <= 0 {
+                lift = 0
+                liftVelocity = 0
+                hopPhase = .grounded
+                springs[Channel.squash.rawValue].kick(3.4)
+            }
+        }
+    }
+
+    private func stepTuck(_ dt: Double) {
+        tuckClock += dt
+        switch tuckPhase {
+        case .out: break
+        case .goingIn: if tuckClock > 0.45 { tuckPhase = .hidden; tuckClock = 0 }
+        case .hidden: if tuckClock > 1.4 { tuckPhase = .peeking; tuckClock = 0 }
+        case .peeking: if tuckClock > 1.1 { tuckPhase = .comingOut; tuckClock = 0 }
+        case .comingOut: if tuckClock > 0.6 { tuckPhase = .out; tuckClock = 0 }
+        }
+    }
+
+    private func setTargets(_ dt: Double) {
+        if let f = flash, time >= f.until { flash = nil }
+        let e = flash?.expression ?? expression
+        for ch in Channel.allCases { springs[ch.rawValue].target = e.target(ch) }
+
+        func set(_ ch: Channel, _ v: CGFloat) { springs[ch.rawValue].target = v }
+        func target(_ ch: Channel) -> CGFloat { springs[ch.rawValue].target }
+
+        // Eyes: a finger wins, then a glance (only when nothing else is going on).
+        if let d = dragLook {
+            set(.lookX, d.x)
+            set(.lookY, d.y)
+        } else if time < glanceUntil && (e == .idle || e == .reading) && tuckPhase == .out {
+            set(.lookX, min(max(target(.lookX) + glance.x, -1), 1))
+            set(.lookY, min(max(target(.lookY) + glance.y, -1), 1))
+        }
+
+        switch tuckPhase {
+        case .out, .comingOut: set(.tuck, 0)
+        case .goingIn, .hidden: set(.tuck, 1)
+        case .peeking:
+            set(.tuck, 0.55)
+            set(.lookX, -0.6)
+            set(.eyeOpen, 1.1)
+            set(.smile, 0.5)
+        }
+
+        if time < talkUntil {
+            talkPhase += dt * 2 * .pi * 3.2
+            let syllable = 0.12 + 0.38 * abs(sin(talkPhase) * sin(talkPhase * 0.53 + 1))
+            set(.mouthOpen, max(target(.mouthOpen), CGFloat(syllable)))
+        }
+
+        if reduceMotion { set(.squash, 0) }
+    }
+
+    /// 1 open, dipping to 0 for a blink: close fast, hold, open a little slower.
+    private func blinkFactor() -> CGFloat {
+        if time >= nextBlink {
+            blinkStart = time
+            if doubleBlinkPending {
+                doubleBlinkPending = false
+                nextBlink = time + Double.random(in: 2.5...5.5)
+            } else if Double.random(in: 0...1) < 0.2 {
+                doubleBlinkPending = true
+                nextBlink = time + 0.26
+            } else {
+                nextBlink = time + Double.random(in: 2.5...5.5)
+            }
+        }
+        let t = time - blinkStart
+        let close = 0.07, hold = 0.03, open = 0.12
+        switch t {
+        case ..<0: return 1
+        case ..<close: return CGFloat(1 - t / close)
+        case ..<(close + hold): return 0
+        case ..<(close + hold + open): return CGFloat((t - close - hold) / open)
+        default: return 1
+        }
+    }
+
     private func makeFrame() -> Frame {
         var f = Frame()
-        f.eyeOpen = value(.eyeOpen)
+        f.eyeOpen = value(.eyeOpen) * blinkFactor()
         f.eyeHappy = value(.eyeHappy)
         f.lookX = value(.lookX)
         f.lookY = value(.lookY)
@@ -71,7 +243,9 @@ final class MossRig {
         f.headY = value(.headY)
         f.tilt = value(.tilt)
         f.tuck = min(max(value(.tuck), 0), 1.05)
-        f.squash = value(.squash)
+        f.squash = reduceMotion ? 0 : value(.squash)
+        f.lift = reduceMotion ? 0 : lift
+        f.breath = reduceMotion ? 0 : CGFloat(sin(breathPhase))
         return f
     }
 }

@@ -14,8 +14,8 @@ enum Geometry {
         CGPoint(x: 291.1, y: 366.7), CGPoint(x: 338.9, y: 297.8), CGPoint(x: 413.3, y: 251.1), CGPoint(x: 505.6, y: 232.2),
         CGPoint(x: 605.6, y: 237.8), CGPoint(x: 694.4, y: 270), CGPoint(x: 766.7, y: 333.3), CGPoint(x: 816.7, y: 422.2),
         CGPoint(x: 844.4, y: 511.1), CGPoint(x: 851.1, y: 583.3), CGPoint(x: 838.9, y: 635.6), CGPoint(x: 802.2, y: 666.7),
-        CGPoint(x: 727.8, y: 682.2), CGPoint(x: 633.3, y: 677.8), CGPoint(x: 546.7, y: 660), CGPoint(x: 488.9, y: 635.6),
-        CGPoint(x: 453.3, y: 600), CGPoint(x: 440, y: 550), CGPoint(x: 405.6, y: 472.2), CGPoint(x: 333.3, y: 400),
+        CGPoint(x: 727.8, y: 682.2), CGPoint(x: 633.3, y: 677.8), CGPoint(x: 546.7, y: 660), CGPoint(x: 488.9, y: 644.4),
+        CGPoint(x: 422.2, y: 627.8), CGPoint(x: 344.4, y: 588.9), CGPoint(x: 286.7, y: 522.2), CGPoint(x: 266.7, y: 444.4),
     ]
     static let neck: [CGPoint] = [
         CGPoint(x: 211.1, y: 588.9), CGPoint(x: 257.8, y: 646.7), CGPoint(x: 305.6, y: 674.4), CGPoint(x: 377.8, y: 691.1),
@@ -49,7 +49,7 @@ enum Geometry {
         CGPoint(x: 455.6, y: 433.3), CGPoint(x: 471.1, y: 522.2), CGPoint(x: 477.8, y: 591.1), CGPoint(x: 508.9, y: 642.2),
         CGPoint(x: 572.2, y: 680), CGPoint(x: 594.4, y: 1222.2), CGPoint(x: -222.2, y: 1222.2),
     ]
-    static let shellOpening = Oval(c: CGPoint(x: 405.6, y: 522.2), r: CGSize(width: 61.1, height: 111.1))
+    static let shellOpening = Oval(c: CGPoint(x: 355.6, y: 533.3), r: CGSize(width: 105.6, height: 133.3))
     static let eyeL = Oval(c: CGPoint(x: 217.8, y: 502.2), r: CGSize(width: 20, height: 33.3))
     static let eyeR = Oval(c: CGPoint(x: 354.4, y: 482.2), r: CGSize(width: 20, height: 31.1))
     static let glintL = Oval(c: CGPoint(x: 223.3, y: 480), r: CGSize(width: 6.1, height: 6.1))
@@ -63,6 +63,7 @@ enum Geometry {
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
     static let tuckShift = CGPoint(x: 333.3, y: 44.4)
+    static let faceCentre = CGPoint(x: 286.7, y: 505.6)
     static let designOrigin = CGPoint(x: 116.7, y: 144.4)
     static let designSize = CGPoint(x: 766.7, y: 666.7)
     static let designRect = CGRect(origin: designOrigin, size: CGSize(width: designSize.x, height: designSize.y))
