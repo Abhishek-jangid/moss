@@ -42,7 +42,7 @@ enum Painter {
         var head = body
         head.translateBy(x: 0, y: -2.5 * b)
         headLayer(head, f)
-        if f.tuckStyle == .hunker { hunkerLip(body, f) }
+        hunkerLip(body, f)
         shaded(fig, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
@@ -50,68 +50,62 @@ enum Painter {
     /// shell without a seam: the mask stays put while the head moves (pose, tilt, tuck) inside it.
     /// Right of neckFadeFrom the neck fades out into the shell's base.
     ///
-    /// Tucking never cuts a hole or slot in the shell: the head moves into the body by one of three
-    /// styles (TuckStyle), all drawn from the same tuck value.
+    /// Tucking, the head pulls back a little and the shell hunkers down over it (lean, hunkerLip).
+    /// No hole or slot is ever cut in the shell.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
-        head(c, f, mask: Path.polygon(Geometry.rimMask), blend: f.tuckStyle == .blend ? f.tuck : 0)
+        head(c, f, mask: Path.polygon(Geometry.rimMask))
     }
 
-    /// The head's transform for a frame: pose and tilt about the neck, then the tuck by style.
+    /// The head's transform for a frame: pose and tilt about the neck, then the tuck: back and smaller.
     static func headTransform(_ f: Frame) -> CGAffineTransform {
-        let p = Geometry.headPivot
-        let pose = CGAffineTransform(translationX: -p.x, y: -p.y).rotated(by: f.tilt)
-            .concatenating(CGAffineTransform(translationX: p.x + f.headX, y: p.y + f.headY))
-        let t = f.tuck
-        let (anchor, k, shift): (CGPoint, CGFloat, CGPoint) = switch f.tuckStyle {
-        case .neck: (p, 1 - 0.4 * t, Geometry.tuckNeck)
-        case .hunker: (p, 1 - 0.2 * t, Geometry.tuckHunker)
-        case .blend: (Geometry.neckFadeFrom, 1 - 0.75 * t, .zero)   // into where the neck meets the body
-        }
-        return pose
-            .concatenating(CGAffineTransform(translationX: -anchor.x, y: -anchor.y))
-            .concatenating(CGAffineTransform(scaleX: k, y: k))
-            .concatenating(CGAffineTransform(translationX: anchor.x + shift.x * t, y: anchor.y + shift.y * t))
+        let p = Geometry.headPivot, k = 1 - 0.2 * f.tuck
+        return CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
+                                 y: f.headY + f.tuck * Geometry.tuckShift.y)
+            .translatedBy(x: p.x, y: p.y).rotated(by: f.tilt).scaledBy(x: k, y: k)
+            .translatedBy(x: -p.x, y: -p.y)
     }
 
-    /// Style B: the shell leans forward and down about its back-right foot as he tucks.
+    /// Tucking, the shell leans forward and sinks a little, about its back-right foot.
     static func lean(_ f: Frame) -> CGAffineTransform {
-        guard f.tuckStyle == .hunker, f.tuck > 0 else { return .identity }
+        guard f.tuck > 0 else { return .identity }
         let a = Geometry.lean, t = f.tuck
-        return CGAffineTransform(translationX: -a.x, y: -a.y).rotated(by: -0.05 * t)
+        return CGAffineTransform(translationX: -a.x, y: -a.y).rotated(by: 0.03 * t)   // + tips the front down (y points down)
             .concatenating(CGAffineTransform(translationX: a.x + Geometry.leanShift.x * t, y: a.y + Geometry.leanShift.y * t))
     }
 
-    /// Style B: the leaned shell drawn again over the head, inside the lip oval (grown from its centre
-    /// by tuck), so the shell's front edge comes down over the head. Over the shell itself it draws
-    /// the same pixels. A soft shadow falls on the head under the lip.
+    /// Tucking, the leaned shell is drawn again over the head inside the lip oval, which slides down
+    /// over the head (from hunkerLipFrom) as he tucks: the shell's front edge comes down over him.
+    /// Over the shell itself it draws the same pixels. Along the edge, on the head only: the shell's
+    /// lit rim on the lip, and a soft shadow under it.
     static func hunkerLip(_ c: GraphicsContext, _ f: Frame) {
         let t = f.tuck
         guard t > 0.001 else { return }
-        let o = Geometry.hunkerLip
-        let lip = Path(ellipseIn: CGRect(x: o.c.x - o.r.width * t, y: o.c.y - o.r.height * t,
-                                         width: 2 * o.r.width * t, height: 2 * o.r.height * t))
+        let o = Geometry.hunkerLip, from = Geometry.hunkerLipFrom
+        let lip = Path(ellipseIn: o.rect.offsetBy(dx: from.x * (1 - t), dy: from.y * (1 - t)))
+        let headNow = Path.smooth(Geometry.head).applying(headTransform(f))
+        let everything = Path(CGRect(x: -500, y: -500, width: 2000, height: 2000))
         var flap = c
-        flap.clip(to: Path.polygon(Geometry.rimMask))
-        flap.clip(to: lip)
+        flap.clip(to: lip)   // one clip edge only: each extra edge inside the shell left a faint seam
         flap.concatenate(lean(f))
         shell(flap, tuck: t)
-        var s = c
-        s.clip(to: Path.smooth(Geometry.head).applying(headTransform(f)))
-        s.clip(to: Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(lip))
-        for w in stride(from: 6.0, through: 36.0, by: 6.0) {
-            s.stroke(lip, with: .color(Palette.shadow.opacity(0.05)), lineWidth: w)
+        // On the head where it shows (left of the rim), so the lip's rim and shadow stop where it does.
+        // Clipped one path at a time: a path intersection with the rim polygon came out wrong.
+        var onHead = c
+        onHead.clip(to: headNow)
+        onHead.clip(to: Path.polygon(Geometry.rimMask))
+        var under = onHead
+        under.clip(to: everything.subtracting(lip))
+        for w in stride(from: 6.0, through: 42.0, by: 6.0) {
+            under.stroke(lip, with: .color(Palette.shadow.opacity(0.06)), lineWidth: w)
         }
+        var rim = onHead
+        rim.clip(to: lip)
+        rim.stroke(lip, with: .color(Color(hex: 0x9BE3C0).opacity(0.55)), lineWidth: 7)
+        rim.stroke(lip, with: .color(Color(hex: 0xC4F2DA).opacity(0.5)), lineWidth: 2.5)
     }
 
-    /// `blend` (style C) tints the head toward the shell's colour, softens its edge and, at the very
-    /// end, fades what is left, so it melts into the body with no edge.
-    static func head(_ c: GraphicsContext, _ f: Frame, mask: Path, blend: CGFloat = 0) {
-        var o = c
-        if blend > 0.001 {
-            o.opacity = Double(1 - smoothstep(0.75, 1, blend))
-            o.addFilter(.blur(radius: 14 * blend))
-        }
-        o.drawLayer { layer in
+    static func head(_ c: GraphicsContext, _ f: Frame, mask: Path) {
+        c.drawLayer { layer in
             layer.clip(to: mask)
             layer.concatenate(headTransform(f))
             let head = Path.smooth(Geometry.head)
@@ -125,9 +119,6 @@ enum Painter {
             var onHead = layer
             onHead.clip(to: head)
             face(onHead, f)
-            if blend > 0.001 {
-                onHead.fill(head, with: .color(Palette.blendShell.opacity(0.85 * Double(smoothstep(0.15, 0.9, blend)))))
-            }
         }
     }
 

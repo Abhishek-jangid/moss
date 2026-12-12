@@ -94,10 +94,10 @@ enum Geometry {
     static let smileC2 = CGPoint(x: 300, y: 542.2)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
-    static let tuckNeck = CGPoint(x: 16.7, y: 0)
-    static let tuckHunker = CGPoint(x: 44.4, y: 11.1)
+    static let tuckShift = CGPoint(x: 44.4, y: 11.1)
     static let lean = CGPoint(x: 815.6, y: 755.6)
-    static let leanShift = CGPoint(x: -22.2, y: 8.9)
+    static let leanShift = CGPoint(x: 0, y: 4.4)
+    static let hunkerLipFrom = CGPoint(x: 66.7, y: -288.9)
     static let faceCentre = CGPoint(x: 286.7, y: 505.6)
     static let designOrigin = CGPoint(x: 116.7, y: 144.4)
     static let designSize = CGPoint(x: 766.7, y: 666.7)
@@ -123,7 +123,6 @@ enum Palette {
     static let blush = Color(hex: 0xFF9FB0)
     static let shadow = Color(hex: 0x2A3A33)
     static let contact = Color(hex: 0x1D2A24)
-    static let blendShell = Color(hex: 0x2D9F84)
     /// Sphere shading fitted to the master by fit.py: an elliptical radial gradient per part.
     enum Shade {
         static let midFoot = PartShade(c: CGPoint(x: 540.8, y: 726.4), r: CGSize(width: 87.3, height: 37.3), stops: [.init(color: Color(hex: 0x185046), location: 0.5357142857142857), .init(color: Color(hex: 0x174F44), location: 0.6071428571428571), .init(color: Color(hex: 0x175146), location: 0.6785714285714286), .init(color: Color(hex: 0x1A5448), location: 0.75), .init(color: Color(hex: 0x1C594D), location: 0.8214285714285714), .init(color: Color(hex: 0x216052), location: 0.8928571428571429), .init(color: Color(hex: 0x296A5A), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 584.4, y: 737.8), r: CGSize(width: 33.3, height: 16.7), color: Color(hex: 0x164E45), opacity: 0.402)])
