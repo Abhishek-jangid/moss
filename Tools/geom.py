@@ -31,7 +31,10 @@ SHAPES = dict(
                           (696, 680), (710, 678.5), (717, 676), (723, 671.5), (727, 666), (730, 660),
                           (733, 652), (734, 644), (734, 636), (733, 628), (731, 620), (727, 612),
                           (715, 600), (680, 598), (645, 606), (628, 628)]),
-    frontFoot=('ball', (457, 654), (59, 47), 2.6),
+    # Leg 2 (front), matched to the master's edges row by row and the person's blue outline: 2 px
+    # narrower on the left and its top 1-2 px lower than first measured; bottom y 701.5. (A broader,
+    # flatter dome read closer by eye but measured 16-31 levels off along its upper rim.)
+    frontFoot=('ball', (458.5, 655), (57.5, 46.5), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
     # down to y 650 between the feet. Its lower left, between the head and the back foot, follows the
@@ -108,7 +111,13 @@ GLOWS = dict(
     # The neck's underside darkens toward the front foot (#19725e at (395, 640)): panel 10-40 levels light.
     # Leg 4's lit right rim (#7dcca8 at (726, 640)): panel 5-17 dark down its right side.
     backFootR=[((724, 640), (16, 30), '7fcea9', 0.55)],
+    # Leg 2: the master's foot is brightest at its upper right (#90ddb5 at (480, 636)) and darker
+    # along its base (#2d8a72 at (456, 698)): panel 8-16 dark and 6-14 light there.
+    frontFoot=[((482, 636), (34, 28), '93dfb8', 0.5), ((448, 692), (52, 16), '2d8a72', 0.6),
+               ((412, 690), (22, 16), '2a8670', 0.5)],
     head=[((390, 632), (105, 32), '1d775f', 0.6),
+          # The front foot's shadow on the body just left of it (L 84-90 at (390-402, 624-654)).
+          ((397, 638), (20, 30), '1d7a62', 1.0),
           # The chin's lower left stays lit to its edge (L 145-149 at (238-250, 574-580)): panel 20-30 dark.
           ((244, 578), (42, 16), '7cc4a3', 0.7)],
 )
@@ -117,6 +126,10 @@ GLOWS = dict(
 # Grain: the master's fine matte texture (high-pass std 0.6-1.8 levels). A 128 px noise tile made in
 # code (seeded, no image asset), one master pixel per noise pixel, overlay-blended into every part.
 # Opacity calibrated in the panel with `panel.py <shot> grain` against the image.
+# Extra floor shadows on top of the fitted floor glows: the front foot's contact shadow, darker in
+# the master right under the foot (panel 25-38 levels light at y 702).
+FLOOR = [((457, 701.5), (58, 4), '1d2a24', 0.4), ((417, 697), (12, 6), '1d2a24', 0.3), ((400, 688), (16, 14), '1d2a24', 0.12)]
+
 GRAIN = dict(size=128, opacity=0.065)
 
 # The head's soft contact shadow on the shell, along its right side only: master profiles at y 360,

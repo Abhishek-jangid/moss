@@ -44,7 +44,7 @@ for k, v in shading_fit.FIT.items():
     if k in ('plate', 'floor'): continue
     out.append(f"        static let {k} = PartShade(c: {pt(v['c'])}, r: {sz(v['r'])}, stops: {stops(v['stops'])}, glows: [{', '.join(glow(g) for g in v['glows'] + geom.GLOWS.get(k, []))}])")
 out.append(f"        /// The floor shadow and contact shadows, fitted to the master's paper below Moss.")
-out.append(f"        static let floor: [Glow] = [{', '.join(glow(g) for g in shading_fit.FIT['floor']['glows'])}]")
+out.append(f"        static let floor: [Glow] = [{', '.join(glow(g) for g in shading_fit.FIT['floor']['glows'] + geom.FLOOR)}]")
 pc = shading_fit.FIT['plate'][0][0]
 out.append(f'        /// The plates: one light overlay, each plate evenly, at the opacity in geom.PLATE_OPACITY')
 out.append(f'        /// (scute1…4), calibrated in the panel.')
