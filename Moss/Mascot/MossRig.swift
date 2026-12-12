@@ -48,9 +48,9 @@ final class MossRig {
 
     /// One step: a foot lifts and is planted again, on the rig's clock.
     static let stepDuration: Double = 0.45
-    /// Feet in a tortoise's order: near back, near front, far back, far front.
-    /// 0 backFootL (far front), 1 frontFoot (near front), 2 midFoot (far back), 3 backFootR (near back).
-    static let footOrder = [3, 1, 2, 0]
+    /// The order the feet step in, as the person set it with the legs numbered left to right in the
+    /// image: 4, 1, 3, 2. Indices: 0 backFootL (leg 1), 1 frontFoot (2), 2 midFoot (3), 3 backFootR (4).
+    static let footOrder = [3, 0, 2, 1]
 
     private enum HopPhase { case grounded, anticipating(until: Double), airborne }
     private enum TuckPhase { case out, goingIn, hidden, peeking, comingOut }
@@ -272,8 +272,7 @@ final class MossRig {
         f.breath = reduceMotion ? 0 : CGFloat(sin(breathPhase))
         if isWalking {
             // Each step's foot rises and comes down on a half sine; the body dips a little while a
-            // foot is up and sways toward the back on near-side steps, toward the front on far-side
-            // ones. Everything is 0 at a step's start and end, so steps join and the walk ends at rest.
+            // foot is up and sways one way, then the other, step by step. Everything is 0 at a step's start and end, so steps join and the walk ends at rest.
             let k = Int(walkPhase), u = walkPhase - Double(k)
             let up = CGFloat(sin(.pi * u))
             let foot = Self.footOrder[k % 4]
