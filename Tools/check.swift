@@ -35,7 +35,7 @@ func runs(_ y: Int) -> [(Int, Int)] {
 // The code panel's empty top band is pure #f5f3ef; the image panel mirrors it about the screen's centre
 // (the master's own paper is not uniform enough to detect).
 guard let top = (0..<H).first(where: { y in runs(y).contains { $0.0 > W / 2 } }),
-      let code = runs(top + 60).last(where: { $0.0 > W / 2 }) else { print("no code panel found"); exit(1) }
+      let code = runs(top + 45).last(where: { $0.0 > W / 2 }) else { print("no code panel found"); exit(1) }
 let r = [(W - code.1, W - code.0), code]
 let design = CGRect(x: 105 * 10.0 / 9, y: 130 * 10.0 / 9, width: 690 * 10.0 / 9, height: 600 * 10.0 / 9)
 func mapper(_ run: (Int, Int)) -> (Double, Double) -> (Int, Int) {
@@ -58,8 +58,8 @@ for my in stride(from: 130, through: 730, by: step) {
     for mx in stride(from: 105, through: 795, by: step) {
         let a = imageAt(Double(mx), Double(my)), b = codeAt(Double(mx), Double(my))
         let ca = rgb(a.0, a.1), cb = rgb(b.0, b.1)
-        // "Moss" = clearly not the paper background (the soft ground shadow is excluded).
-        let ma = lum(ca) < 200 || abs(ca.1 - ca.0) > 25, mb = lum(cb) < 200 || abs(cb.1 - cb.0) > 25
+        // "Moss" = green-tinted or near black (eyes); the grey floor shadow is not Moss.
+        let ma = ca.1 - ca.0 > 20 || lum(ca) < 90, mb = cb.1 - cb.0 > 20 || lum(cb) < 90
         switch (ma, mb) {
         case (true, true): both += 1; let d = abs(lum(ca) - lum(cb)); diffs.append((d, mx, my, ca, cb))
             line += d <= 4 ? "." : d <= 10 ? ":" : d <= 20 ? "o" : "#"
