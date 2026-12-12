@@ -34,7 +34,9 @@ SHAPES = dict(
     # Leg 2 (front), matched to the master's edges row by row and the person's blue outline: 2 px
     # narrower on the left and its top 1-2 px lower than first measured; bottom y 701.5. (A broader,
     # flatter dome read closer by eye but measured 16-31 levels off along its upper rim.)
-    frontFoot=('ball', (458.5, 655), (57.5, 46.5), 2.6),
+    # Flatter base at the person's call (exponent 3.2): x 418-499 at y 696 and 430-486 at y 700, against
+    # the master's 418-494 and 431-479 (2.6 gave 422-495 and 438-479).
+    frontFoot=('ball', (458.5, 655), (57.5, 46.5), 3.2),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
     # down to y 650 between the feet. Its lower left, between the head and the back foot, follows the

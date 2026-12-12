@@ -26,7 +26,7 @@ enum Geometry {
         CGPoint(x: 812.2, y: 688.9), CGPoint(x: 807.8, y: 680), CGPoint(x: 794.4, y: 666.7), CGPoint(x: 755.6, y: 664.4),
         CGPoint(x: 716.7, y: 673.3), CGPoint(x: 697.8, y: 697.8),
     ]
-    static let frontFoot = Oval(c: CGPoint(x: 509.4, y: 727.8), r: CGSize(width: 63.9, height: 51.7), exponent: 2.6)
+    static let frontFoot = Oval(c: CGPoint(x: 509.4, y: 727.8), r: CGSize(width: 63.9, height: 51.7), exponent: 3.2)
     static let shell: [CGPoint] = [
         CGPoint(x: 288.9, y: 344.4), CGPoint(x: 312.2, y: 321.1), CGPoint(x: 334.4, y: 301.1), CGPoint(x: 356.7, y: 284.4),
         CGPoint(x: 378.9, y: 270), CGPoint(x: 401.1, y: 258.9), CGPoint(x: 423.3, y: 251.1), CGPoint(x: 445.6, y: 243.3),
