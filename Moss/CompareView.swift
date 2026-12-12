@@ -10,6 +10,7 @@ struct CompareView: View {
     @State private var expression: Expression = .idle
     @State private var cycling = false
     @State private var steps = 4
+    @State private var walkSpeed = 1.0
 
     var body: some View {
         ScrollView {
@@ -74,6 +75,12 @@ struct CompareView: View {
             HStack(spacing: 8) {
                 Button("Walk \(steps) steps") { rig.walk(steps: steps) }.buttonStyle(.bordered)
                 Stepper("Steps", value: $steps, in: 1...20).labelsHidden()
+            }
+            HStack(spacing: 8) {
+                Text("Speed \(walkSpeed, format: .number.precision(.fractionLength(2)))×")
+                    .font(.callout.monospacedDigit())
+                Slider(value: $walkSpeed, in: MossRig.walkSpeedRange)
+                    .onChange(of: walkSpeed) { _, v in rig.walkSpeed = v }
             }
         }
     }

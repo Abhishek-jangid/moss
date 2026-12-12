@@ -46,8 +46,15 @@ final class MossRig {
     private var walkSteps = 0
     private var walkPhase: Double = 0   // steps done so far, with the current one's fraction
 
-    /// One step: a foot lifts and is planted again, on the rig's clock.
+    /// One step at speed 1: a foot lifts and is planted again, on the rig's clock.
     static let stepDuration: Double = 0.45
+    static let walkSpeedRange: ClosedRange<Double> = 0.25...4
+
+    /// How fast he walks: 1 is one step per 0.45 s, 2 twice as fast, 0.5 half. Clamped to
+    /// walkSpeedRange. It can change mid-walk: the step count stays exact and nothing jumps.
+    var walkSpeed: Double = 1 {
+        didSet { walkSpeed = min(max(walkSpeed, Self.walkSpeedRange.lowerBound), Self.walkSpeedRange.upperBound) }
+    }
     /// The order the feet step in, as the person set it with the legs numbered left to right in the
     /// image: 4, 1, 3, 2. Indices: 0 backFootL (leg 1), 1 frontFoot (2), 2 midFoot (3), 3 backFootR (4).
     static let footOrder = [3, 0, 2, 1]
@@ -116,7 +123,7 @@ final class MossRig {
 
         cycle(dt)
         stepTuck(dt)
-        if isWalking { walkPhase = min(walkPhase + dt / Self.stepDuration, Double(walkSteps)) }
+        if isWalking { walkPhase = min(walkPhase + dt * walkSpeed / Self.stepDuration, Double(walkSteps)) }
         stepGlances()
         stepHop(dt)
         setTargets(dt)
