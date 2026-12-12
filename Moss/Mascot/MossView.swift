@@ -48,9 +48,8 @@ struct MossView: View {
     private func tap(at p: CGPoint) {
         let f = rig.lastFrame
         // The head is wherever the last frame put it.
-        let headShift = CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
-                                          y: f.headY + f.tuck * Geometry.tuckShift.y - f.lift)
-        let head = Path.smooth(Geometry.head).applying(headShift)
+        let head = Path.smooth(Geometry.head).applying(Painter.headTransform(f))
+            .applying(CGAffineTransform(translationX: 0, y: -f.lift))
         let shell = Path.smooth(Geometry.shell).applying(CGAffineTransform(translationX: 0, y: -f.lift))
         if head.contains(p) && f.tuck < 0.5 {
             rig.hop()

@@ -190,7 +190,7 @@ final class MossRig {
         case .out, .comingOut: set(.tuck, 0)
         case .goingIn, .hidden: set(.tuck, 1)
         case .peeking:
-            set(.tuck, 0.55)
+            set(.tuck, 0.14)   // the head's front and left eye just past the shell's outline
             set(.lookX, -0.6)
             set(.eyeOpen, 1.1)
             set(.smile, 0.5)

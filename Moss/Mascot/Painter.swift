@@ -36,35 +36,50 @@ enum Painter {
         body.translateBy(x: g.x, y: g.y)
         body.scaleBy(x: 1 - 0.004 * b, y: 1 + 0.012 * b)
         body.translateBy(x: -g.x, y: -g.y)
-        shell(body)
-        opening(body, f)
+        shell(body, tuck: f.tuck)
         var head = body
         head.translateBy(x: 0, y: -2.5 * b)
         headLayer(head, f)
         shaded(fig, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
-    /// The dark opening at the front of the shell, shown as the head goes in.
-    static func opening(_ c: GraphicsContext, _ f: Frame) {
-        let k = smoothstep(0.05, 0.7, f.tuck)
-        guard k > 0 else { return }
-        var o = c
-        o.clip(to: Path.smooth(Geometry.shell))
-        o.clip(to: Path.polygon(Geometry.rimMask))
-        glow(o, Glow(c: Geometry.shellOpening.c, r: Geometry.shellOpening.r, color: Palette.opening, opacity: 0.4 * k))
-    }
-
     /// Head and neck, one part, masked once by the shell's front rim, so the head slides into the
     /// shell without a seam: the mask stays put while the head moves (pose, tilt, tuck) inside it.
     /// Right of neckFadeFrom the neck fades out into the shell's base.
+    ///
+    /// Tucking, the shell's own outline hides the head instead: it pulls back (smaller as it
+    /// recedes) behind the shell's round front and peeks out past it. Masked by the rim line alone,
+    /// the head showed through a slot down the middle of the shell, like a hole. The part of the
+    /// head over the shell fades out over the first 12% of the tuck; the part past the outline never
+    /// fades, so the head is never see-through there. The peek (tuck 0.14) shows that part only.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
-        c.drawLayer { layer in
-            layer.clip(to: Path.polygon(Geometry.rimMask))
-            let p = Geometry.headPivot
-            layer.translateBy(x: f.headX + f.tuck * Geometry.tuckShift.x, y: f.headY + f.tuck * Geometry.tuckShift.y)
-            layer.translateBy(x: p.x, y: p.y)
-            layer.rotate(by: .radians(f.tilt))
-            layer.translateBy(x: -p.x, y: -p.y)
+        let rim = Path.polygon(Geometry.rimMask)
+        guard f.tuck > 0.001 else { head(c, f, mask: rim, opacity: 1); return }   // at rest: one layer, no seam
+        let behind = smoothstep(0, 0.12, f.tuck)
+        let shell = Path.smooth(Geometry.shell)
+        let outsideShell = Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(shell)
+        // Dark eyes show through a half-faded head and float on the shell, so the face fades faster.
+        if behind < 1 { head(c, f, mask: rim.intersection(shell), opacity: 1 - behind, face: pow(1 - behind, 3)) }
+        head(c, f, mask: rim.intersection(outsideShell), opacity: 1)
+        underEdge(c, shell: shell, f)
+    }
+
+    /// The head's transform for a frame: pose, tilt about the neck, and the tuck (back and smaller).
+    static func headTransform(_ f: Frame) -> CGAffineTransform {
+        let p = Geometry.headPivot, back = 1 - 0.3 * f.tuck
+        return CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
+                                 y: f.headY + f.tuck * Geometry.tuckShift.y)
+            .translatedBy(x: p.x, y: p.y).rotated(by: f.tilt).scaledBy(x: back, y: back)
+            .translatedBy(x: -p.x, y: -p.y)
+    }
+
+    static func head(_ c: GraphicsContext, _ f: Frame, mask: Path, opacity: Double, face faceOpacity: Double = 1) {
+        // A context's opacity applies to a drawLayer as one composite, and parts inside set their own.
+        var o = c
+        o.opacity = opacity
+        o.drawLayer { layer in
+            layer.clip(to: mask)
+            layer.concatenate(headTransform(f))
             let head = Path.smooth(Geometry.head)
             layer.drawLayer { h in
                 shaded(h, head, Palette.Shade.head)
@@ -75,18 +90,33 @@ enum Painter {
             }
             var onHead = layer
             onHead.clip(to: head)
-            face(onHead, f)
+            onHead.opacity = faceOpacity
+            onHead.drawLayer { face($0, f) }
+        }
+    }
+
+    /// Tucking, a soft shadow on the head along the shell's edge, where it goes behind the shell.
+    static func underEdge(_ c: GraphicsContext, shell: Path, _ f: Frame) {
+        var s = c
+        s.clip(to: Path.smooth(Geometry.head).applying(headTransform(f)))
+        s.clip(to: Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(shell))
+        let k = smoothstep(0.02, 0.12, f.tuck)
+        for w in stride(from: 6.0, through: 42.0, by: 6.0) {
+            s.stroke(shell, with: .color(Palette.opening.opacity(0.06 * k)), lineWidth: w)
         }
     }
 
     /// The shell, then its four plates: rounded hexagons, each evenly lighter.
-    static func shell(_ c: GraphicsContext) {
+    static func shell(_ c: GraphicsContext, tuck: CGFloat = 0) {
         let shell = Path.smooth(Geometry.shell)
         shaded(c, shell, Palette.Shade.shell)
         var inShell = c
         inShell.clip(to: shell)
         rimLight(inShell, shell)
+        // The head's shadow on the shell leaves with the head: left behind, it outlined a hole.
+        inShell.opacity = 1 - smoothstep(0, 0.45, tuck)
         headShadow(inShell)
+        inShell.opacity = 1
         // Two fills per plate, the second inset by plateSoftness: a soft edge about as wide as the
         // master's (3 px), still definite.
         let colour = Palette.Shade.plateColor
