@@ -10,7 +10,7 @@ SHAPES = dict(
     # Not traced from dark pixels: that picks up the contact shadow and
     # makes them flat-bottomed. Their tops are hidden.
     midFoot=('oval', (546, 652), (30, 15)),
-    backFootL=('ball', (295, 643), (54, 37), 3.0),   # flatter and a little bigger, at the person's gate call
+    backFootL=('ball', (294, 643), (52, 37), 3.5),   # flat-bottomed at the person's gate call: within 1 px of y 680 from x 269 to 319 (master edge; the blue outline sits ~4 px inside)
     backFootR=('ball', (680, 646), (54, 34), 2.6),
     frontFoot=('ball', (457, 654), (59, 47), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
