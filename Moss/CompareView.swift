@@ -19,6 +19,7 @@ struct CompareView: View {
     @State private var showGrid = false
     @State private var rig = MossRig()
     @State private var stills: [StillCard] = []
+    @State private var cycling = false
 
     var body: some View {
         ScrollView {
@@ -44,12 +45,37 @@ struct CompareView: View {
                 Toggle("Show the 1000-unit grid", isOn: $showGrid)
                     .disabled(previewSize != .full)
 
+                expressionSection
                 stillsSection
             }
             .padding()
         }
         .onAppear { renderStills() }
         .background(Palette.background.ignoresSafeArea())
+    }
+
+    /// Expressions are spring targets. The cycle switch is the step 4 gate:
+    /// every expression back and forth, watching for any twitch or jump.
+    private var expressionSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Expressions").font(.headline)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Expression.allCases) { e in
+                        Button(e.rawValue.capitalized) {
+                            cycling = false
+                            rig.express(e)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(Color(hex: 0x1F927C))
+                    }
+                }
+            }
+            Toggle("Cycle every expression", isOn: $cycling)
+                .onChange(of: cycling) { _, on in rig.cyclesExpressions = on }
+            SpringReadout(rig: rig)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Stills drawn by the painter from `Frame.still()` with no rig involved:
@@ -107,6 +133,27 @@ struct CompareView: View {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Reads the rig's last frame (never advances it) a few times a second.
+struct SpringReadout: View {
+    let rig: MossRig
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+            let f = rig.lastFrame
+            VStack(alignment: .leading, spacing: 2) {
+                Text("now: \(rig.expression.rawValue)")
+                    .font(.caption.weight(.semibold))
+                Text(String(format: "eyes %.2f  happy %.2f  look %+.2f,%+.2f  smile %+.2f  mouth %.2f",
+                            f.eyeOpen, f.eyeHappy, f.lookX, f.lookY, f.smile, f.mouthOpen))
+                Text(String(format: "head %+.1f,%+.1f  tilt %+.3f  tuck %.2f  squash %+.3f  lift %.1f  breath %+.2f",
+                            f.headX, f.headY, f.tilt, f.tuck, f.squash, f.lift, f.breath))
+            }
+            .font(.caption2.monospaced())
+            .foregroundStyle(.secondary)
         }
     }
 }

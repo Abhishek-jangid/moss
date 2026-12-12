@@ -40,7 +40,7 @@ POINTS = dict(
     smileA=(242, 479), smileB=(281, 471), smileCtrl=(259, 496),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
-    tuckShift=(170, 45),      # how far the head travels to hide in the shell
+    tuckShift=(300, 40),      # how far the head travels to hide fully behind the rim
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
 )

@@ -62,7 +62,7 @@ enum Geometry {
     static let smileCtrl = CGPoint(x: 287.8, y: 551.1)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
-    static let tuckShift = CGPoint(x: 188.9, y: 50)
+    static let tuckShift = CGPoint(x: 333.3, y: 44.4)
     static let designOrigin = CGPoint(x: 116.7, y: 144.4)
     static let designSize = CGPoint(x: 766.7, y: 666.7)
     static let designRect = CGRect(origin: designOrigin, size: CGSize(width: designSize.x, height: designSize.y))
