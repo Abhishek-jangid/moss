@@ -24,8 +24,10 @@ SHAPES = dict(
     scute4=('smooth', [(656, 396), (706, 384), (741, 430), (746, 490), (722, 522), (672, 506), (651, 452)]),
     # The shell's front rim, extended into a region. The head layer is clipped to it once,
     # so the head can slide into the shell without a seam.
-    rimMask=('poly', [(-200, -200), (300, -200), (300, 250), (345, 320), (392, 395), (412, 470),
-                      (418, 532), (446, 578), (505, 612), (525, 1100), (-200, 1100)]),
+    rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (357, 320), (410, 390), (424, 470),
+                      (430, 532), (458, 578), (515, 612), (535, 1100), (-200, 1100)]),
+    # The dark opening at the front of the shell, shown as the head goes in.
+    shellOpening=('oval', (365, 470), (55, 100)),
     eyeL=('oval', (196, 452), (18, 30)),
     eyeR=('oval', (319, 434), (18, 28)),
     glintL=('oval', (201, 432), (5.5, 5.5)),
@@ -47,7 +49,7 @@ SCALARS = dict(smileWidth=7.5, smileDepth=21, faceLookX=10, faceLookY=6)
 # Sampled colours, named by role.
 COLORS = dict(
     background='f5f3ef', eye='1e1e1e', glint='ffffff', blush='ff9fb0',
-    shadow='2a3a33', contact='1d2a24',
+    shadow='2a3a33', contact='1d2a24', opening='0f5a4a',
 )
 
 # One flat colour per part (stage 1 silhouette): the part's mid tone.

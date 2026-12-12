@@ -45,10 +45,11 @@ enum Geometry {
         CGPoint(x: 802.2, y: 580), CGPoint(x: 746.7, y: 562.2), CGPoint(x: 723.3, y: 502.2),
     ]
     static let rimMask: [CGPoint] = [
-        CGPoint(x: -222.2, y: -222.2), CGPoint(x: 333.3, y: -222.2), CGPoint(x: 333.3, y: 277.8), CGPoint(x: 383.3, y: 355.6),
-        CGPoint(x: 435.6, y: 438.9), CGPoint(x: 457.8, y: 522.2), CGPoint(x: 464.4, y: 591.1), CGPoint(x: 495.6, y: 642.2),
-        CGPoint(x: 561.1, y: 680), CGPoint(x: 583.3, y: 1222.2), CGPoint(x: -222.2, y: 1222.2),
+        CGPoint(x: -222.2, y: -222.2), CGPoint(x: 333.3, y: -222.2), CGPoint(x: 346.7, y: 277.8), CGPoint(x: 396.7, y: 355.6),
+        CGPoint(x: 455.6, y: 433.3), CGPoint(x: 471.1, y: 522.2), CGPoint(x: 477.8, y: 591.1), CGPoint(x: 508.9, y: 642.2),
+        CGPoint(x: 572.2, y: 680), CGPoint(x: 594.4, y: 1222.2), CGPoint(x: -222.2, y: 1222.2),
     ]
+    static let shellOpening = Oval(c: CGPoint(x: 405.6, y: 522.2), r: CGSize(width: 61.1, height: 111.1))
     static let eyeL = Oval(c: CGPoint(x: 217.8, y: 502.2), r: CGSize(width: 20, height: 33.3))
     static let eyeR = Oval(c: CGPoint(x: 354.4, y: 482.2), r: CGSize(width: 20, height: 31.1))
     static let glintL = Oval(c: CGPoint(x: 223.3, y: 480), r: CGSize(width: 6.1, height: 6.1))
@@ -79,6 +80,7 @@ enum Palette {
     static let blush = Color(hex: 0xFF9FB0)
     static let shadow = Color(hex: 0x2A3A33)
     static let contact = Color(hex: 0x1D2A24)
+    static let opening = Color(hex: 0x0F5A4A)
     /// Stage 1: one flat mid tone per part.
     enum Flat {
         static let midFoot = Color(hex: 0x1D7A64)

@@ -17,6 +17,8 @@ struct CompareView: View {
 
     @State private var previewSize: PreviewSize = .full
     @State private var showGrid = false
+    @State private var rig = MossRig()
+    @State private var stills: [StillCard] = []
 
     var body: some View {
         ScrollView {
@@ -31,7 +33,7 @@ struct CompareView: View {
 
                 HStack(alignment: .top, spacing: 12) {
                     panel("Image") { MasterCanvas(showGrid: showGrid) }
-                    panel("Code") { MossCanvas(showGrid: showGrid) }
+                    panel("Code") { MossView(rig: rig, showGrid: showGrid) }
                 }
 
                 Picker("Size", selection: $previewSize) {
@@ -41,10 +43,46 @@ struct CompareView: View {
 
                 Toggle("Show the 1000-unit grid", isOn: $showGrid)
                     .disabled(previewSize != .full)
+
+                stillsSection
             }
             .padding()
         }
+        .onAppear { renderStills() }
         .background(Palette.background.ignoresSafeArea())
+    }
+
+    /// Stills drawn by the painter from `Frame.still()` with no rig involved:
+    /// the path a share card, a widget or the app icon takes.
+    private var stillsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Stills from Frame.still(), no rig")
+                .font(.headline)
+            HStack(spacing: 12) {
+                ForEach(stills) { card in
+                    VStack(spacing: 4) {
+                        Image(uiImage: card.image)
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        Text(card.name).font(.caption2).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @MainActor
+    private func renderStills() {
+        let cards: [(String, Frame)] = [
+            ("share card", .still()),
+            ("widget: asleep", .still { $0.eyeOpen = 0; $0.smile = 0.4; $0.headY = 12; $0.tilt = 0.05 }),
+            ("icon: happy", .still { $0.eyeHappy = 1; $0.blush = 1; $0.smile = 1.3; $0.mouthOpen = 0.35 }),
+        ]
+        stills = cards.compactMap { card in
+            MossStill.image(card.1, width: 240).map { StillCard(name: card.0, image: $0) }
+        }
     }
 
     @ViewBuilder
@@ -73,6 +111,12 @@ struct CompareView: View {
     }
 }
 
+struct StillCard: Identifiable {
+    let name: String
+    let image: UIImage
+    var id: String { name }
+}
+
 /// The master image, drawn through the same design-grid transform as the rebuild.
 struct MasterCanvas: View {
     var showGrid = false
@@ -87,19 +131,7 @@ struct MasterCanvas: View {
     }
 }
 
-/// The rebuild.
-struct MossCanvas: View {
-    var showGrid = false
-
-    var body: some View {
-        Canvas { ctx, size in
-            Painter.draw(in: ctx, size: size)
-            if showGrid { GridOverlay.draw(in: ctx, size: size) }
-        }
-    }
-}
-
-/// Lines every 50 units, labelled every 100, over the designRect.
+/// Lines every 50 units, stronger every 100, over the designRect.
 enum GridOverlay {
     static func draw(in ctx: GraphicsContext, size: CGSize) {
         let t = DesignSpace.transform(for: size)
