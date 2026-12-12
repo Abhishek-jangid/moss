@@ -87,3 +87,24 @@ if mode == 'inner':
         im = sum(L('image', x, y) for x, y in pts) / len(pts); co = sum(L('code', x, y) for x, y in pts) / len(pts)
         new = op + (im - co) * (1 - op) / (LP - co)
         print(f'{k}: interior L image {im:6.1f}  code {co:6.1f}  Δ {co - im:+5.1f}  opacity {op} -> {new:.3f}  ({len(pts)} pts)')
+
+if mode == 'face':
+    # Dark blobs (eyes, smile) and light blobs (glints) in the face, image vs code, in master px:
+    # bounding box, centre and area of each connected component, sampled every 0.5 master px.
+    for name, test in (('dark', lambda l: l < 90), ('glint', lambda l: l > 225)):
+        for p in ('image', 'code'):
+            pts = {(x, y) for x in range(300, 760) for y in range(740, 1060)
+                   if test(L(p, x / 2, y / 2, 0))}
+            comps = []
+            while pts:
+                st = [pts.pop()]; c = []
+                while st:
+                    q = st.pop(); c.append(q)
+                    for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        r = (q[0] + d[0], q[1] + d[1])
+                        if r in pts: pts.remove(r); st.append(r)
+                if len(c) > 20: comps.append(c)
+            for c in sorted(comps, key=lambda c: min(q[0] for q in c)):
+                xs = [q[0] / 2 for q in c]; ys = [q[1] / 2 for q in c]
+                print(f'{name:5s} {p:5s} x {min(xs):5.1f}-{max(xs):5.1f}  y {min(ys):5.1f}-{max(ys):5.1f}  '
+                      f'centre ({sum(xs)/len(xs):5.1f},{sum(ys)/len(ys):5.1f})  area {len(c)/4:6.1f}')

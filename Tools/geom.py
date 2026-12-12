@@ -28,14 +28,16 @@ SHAPES = dict(
     # (330,638)); its right edge is the lit sweep traced earlier ((433,541), (443,550)). The head's
     # lower right is rounded off in front of it, so the head narrows before the neck.
     neck=('smooth', [(226, 562), (238, 587), (247, 600), (258, 609), (280, 612), (300, 617),
-                     (330, 636), (352, 644), (440, 650), (500, 648), (482, 618), (462, 584),
-                     (447, 558), (430, 548), (414, 541), (398, 528), (350, 540), (300, 548)]),
+                     (330, 636), (352, 644), (440, 650), (500, 648), (482, 618), (460, 588),
+                     (449, 566), (443, 551), (433, 542),
+                     (424, 537), (416, 530), (411, 522), (406, 514), (398, 503), (350, 535), (300, 548)]),
     # Head: left and top edges from the outline; right edge where the master drops into the
     # shell's shadow (a sharp step, measured per row), out to x 417 at y 531. Below that the master's
     # edge sweeps out and right (433,541), (443,550) into the lit roll (traced per row: strongest drop).
     head=('smooth', [(136, 452), (148, 400), (178, 360), (207, 340), (240, 328), (300, 327),
                      (336, 339), (362, 360), (381, 388), (392, 418), (397, 450), (399, 485),
-                     (402, 505), (406, 520), (404, 535), (392, 550), (372, 563), (340, 574), (300, 581), (240, 580),
+                     (400, 508), (405, 516), (409, 524), (414, 530), (421, 535), (427, 540), (420, 548),
+                     (400, 557), (372, 566), (340, 575), (300, 581), (240, 580),
                      (205, 562), (174, 540), (146, 500)]),
     # Plates: rounded hexagons, corners rounded by plateCorner. Started from a 2x gridded zoom of the
     # master, then fitted by `plates.py hex`: each edge moved to the strongest step along its normal
@@ -61,12 +63,12 @@ SHAPES = dict(
 POINTS = dict(
     # Smile: a cubic through the master's measured centreline (y 479 at x 239, 484.5 flat from x 254 to
     # 263, 474 at x 281): shallow and flat-bottomed. Then, at the person's gate call, a little shorter
-    # (3 px each end) and thicker (11.5 px).
+    # and thicker (10.5 px): matched to the master's dark area and extent in the panel (panel.py face).
     # The head's lower edge fades out over the neck between these heights: in the master the head
     # blends into the neck under its right half (profiles at x 300-420 show no edge), while its
     # lower left stays a hard edge against the back foot.
-    headFadeFrom=(0, 562), headFadeTo=(0, 600),
-    smileA=(243, 480), smileB=(279, 475), smileC1=(251, 488), smileC2=(270, 488),
+    headFadeFrom=(0, 548), headFadeTo=(0, 592),
+    smileA=(244, 480), smileB=(277.5, 475), smileC1=(252, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
     tuckShift=(300, 40),      # how far the head travels to hide fully behind the rim
@@ -74,7 +76,7 @@ POINTS = dict(
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
 )
-SCALARS = dict(plateSoftness=2.5, plateCorner=14, smileWidth=11.5, faceLookX=10, faceLookY=6)
+SCALARS = dict(plateSoftness=2.5, plateCorner=14, smileWidth=10.5, faceLookX=10, faceLookY=6)
 
 # Sampled colours, named by role.
 COLORS = dict(
@@ -101,7 +103,7 @@ HEAD_SHADOW = dict(color='0e6a55', depth=36, opacity=0.24, fade=((330, 320), (38
 # The lit roll under the head's lower right (#6dc4a2 at (410, 545)): no outline in the master, so it is
 # one soft glow on the neck, under the head (on the shell too it showed as a halo past the head's
 # curve; a hard outline read as an extra part).
-ROLL = ((428, 555), (52, 40), '6dc4a2', 0.45)
+ROLL = ((428, 555), (52, 40), '6dc4a2', 0.2)
 
 # The shell's rim light along its right side: master profiles at y 350, 450 and 550 brighten over the
 # last 12-15 px inside the edge (+8 to +17 levels against the plain fit). Stacked strokes of the shell

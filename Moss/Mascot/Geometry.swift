@@ -23,16 +23,18 @@ enum Geometry {
     static let neck: [CGPoint] = [
         CGPoint(x: 251.1, y: 624.4), CGPoint(x: 264.4, y: 652.2), CGPoint(x: 274.4, y: 666.7), CGPoint(x: 286.7, y: 676.7),
         CGPoint(x: 311.1, y: 680), CGPoint(x: 333.3, y: 685.6), CGPoint(x: 366.7, y: 706.7), CGPoint(x: 391.1, y: 715.6),
-        CGPoint(x: 488.9, y: 722.2), CGPoint(x: 555.6, y: 720), CGPoint(x: 535.6, y: 686.7), CGPoint(x: 513.3, y: 648.9),
-        CGPoint(x: 496.7, y: 620), CGPoint(x: 477.8, y: 608.9), CGPoint(x: 460, y: 601.1), CGPoint(x: 442.2, y: 586.7),
-        CGPoint(x: 388.9, y: 600), CGPoint(x: 333.3, y: 608.9),
+        CGPoint(x: 488.9, y: 722.2), CGPoint(x: 555.6, y: 720), CGPoint(x: 535.6, y: 686.7), CGPoint(x: 511.1, y: 653.3),
+        CGPoint(x: 498.9, y: 628.9), CGPoint(x: 492.2, y: 612.2), CGPoint(x: 481.1, y: 602.2), CGPoint(x: 471.1, y: 596.7),
+        CGPoint(x: 462.2, y: 588.9), CGPoint(x: 456.7, y: 580), CGPoint(x: 451.1, y: 571.1), CGPoint(x: 442.2, y: 558.9),
+        CGPoint(x: 388.9, y: 594.4), CGPoint(x: 333.3, y: 608.9),
     ]
     static let head: [CGPoint] = [
         CGPoint(x: 151.1, y: 502.2), CGPoint(x: 164.4, y: 444.4), CGPoint(x: 197.8, y: 400), CGPoint(x: 230, y: 377.8),
         CGPoint(x: 266.7, y: 364.4), CGPoint(x: 333.3, y: 363.3), CGPoint(x: 373.3, y: 376.7), CGPoint(x: 402.2, y: 400),
         CGPoint(x: 423.3, y: 431.1), CGPoint(x: 435.6, y: 464.4), CGPoint(x: 441.1, y: 500), CGPoint(x: 443.3, y: 538.9),
-        CGPoint(x: 446.7, y: 561.1), CGPoint(x: 451.1, y: 577.8), CGPoint(x: 448.9, y: 594.4), CGPoint(x: 435.6, y: 611.1),
-        CGPoint(x: 413.3, y: 625.6), CGPoint(x: 377.8, y: 637.8), CGPoint(x: 333.3, y: 645.6), CGPoint(x: 266.7, y: 644.4),
+        CGPoint(x: 444.4, y: 564.4), CGPoint(x: 450, y: 573.3), CGPoint(x: 454.4, y: 582.2), CGPoint(x: 460, y: 588.9),
+        CGPoint(x: 467.8, y: 594.4), CGPoint(x: 474.4, y: 600), CGPoint(x: 466.7, y: 608.9), CGPoint(x: 444.4, y: 618.9),
+        CGPoint(x: 413.3, y: 628.9), CGPoint(x: 377.8, y: 638.9), CGPoint(x: 333.3, y: 645.6), CGPoint(x: 266.7, y: 644.4),
         CGPoint(x: 227.8, y: 624.4), CGPoint(x: 193.3, y: 600), CGPoint(x: 162.2, y: 555.6),
     ]
     static let scute1: [CGPoint] = [
@@ -64,11 +66,11 @@ enum Geometry {
     static let blushL = Oval(c: CGPoint(x: 197.8, y: 561.1), r: CGSize(width: 28.9, height: 13.3))
     static let blushR = Oval(c: CGPoint(x: 380, y: 542.2), r: CGSize(width: 26.7, height: 12.2))
     static let scutes = [scute1, scute2, scute3, scute4]
-    static let headFadeFrom = CGPoint(x: 0, y: 624.4)
-    static let headFadeTo = CGPoint(x: 0, y: 666.7)
-    static let smileA = CGPoint(x: 270, y: 533.3)
-    static let smileB = CGPoint(x: 310, y: 527.8)
-    static let smileC1 = CGPoint(x: 278.9, y: 542.2)
+    static let headFadeFrom = CGPoint(x: 0, y: 608.9)
+    static let headFadeTo = CGPoint(x: 0, y: 657.8)
+    static let smileA = CGPoint(x: 271.1, y: 533.3)
+    static let smileB = CGPoint(x: 308.3, y: 527.8)
+    static let smileC1 = CGPoint(x: 280, y: 542.2)
     static let smileC2 = CGPoint(x: 300, y: 542.2)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
@@ -79,11 +81,11 @@ enum Geometry {
     static let designRect = CGRect(origin: designOrigin, size: CGSize(width: designSize.x, height: designSize.y))
     static let plateSoftness: CGFloat = 2.8
     static let plateCorner: CGFloat = 15.6
-    static let smileWidth: CGFloat = 12.8
+    static let smileWidth: CGFloat = 11.7
     static let faceLookX: CGFloat = 11.1
     static let faceLookY: CGFloat = 6.7
     static let rim = (color: Color(hex: 0xC4F4DC), depth: CGFloat(17.8), opacity: 0.22, fadeFrom: CGPoint(x: 711.1, y: 444.4), fadeTo: CGPoint(x: 800, y: 477.8))
-    static let roll = Glow(c: CGPoint(x: 475.6, y: 616.7), r: CGSize(width: 57.8, height: 44.4), color: Color(hex: 0x6DC4A2), opacity: 0.45)
+    static let roll = Glow(c: CGPoint(x: 475.6, y: 616.7), r: CGSize(width: 57.8, height: 44.4), color: Color(hex: 0x6DC4A2), opacity: 0.2)
     static let headShadow = (color: Color(hex: 0x0E6A55), depth: CGFloat(40), opacity: 0.24, fadeFrom: CGPoint(x: 366.7, y: 355.6), fadeTo: CGPoint(x: 427.8, y: 427.8))
     static let grainSize = 128
     static let grainOpacity: Double = 0.065
