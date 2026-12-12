@@ -9,31 +9,62 @@ enum Painter {
     static func draw(_ f: Frame, in ctx: GraphicsContext, size: CGSize) {
         var c = ctx
         c.concatenate(DesignSpace.transform(for: size))
+        let g = Geometry.ground
 
-        groundShadow(c)
+        // The floor shadow stays on the floor: in a hop it shrinks and fades.
+        var floor = c
+        let away = min(max(f.lift / 260, 0), 0.6)
+        floor.opacity = Double(1 - away)
+        floor.translateBy(x: g.x, y: g.y)
+        floor.scaleBy(x: 1 - away * 0.6, y: 1 - away * 0.6)
+        floor.translateBy(x: -g.x, y: -g.y)
+        groundShadow(floor)
 
-        shaded(c, Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
-        shaded(c, Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
-        shaded(c, Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
+        // The whole figure: lifted by the hop, squashed (>0) or stretched (<0) from the floor, volume kept.
+        var fig = c
+        fig.translateBy(x: g.x, y: g.y - f.lift)
+        fig.scaleBy(x: 1 + 0.5 * f.squash, y: 1 - f.squash)
+        fig.translateBy(x: -g.x, y: -g.y)
+
+        shaded(fig, Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
+        shaded(fig, Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
+        shaded(fig, Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
         // Breathing: shell and head swell up from the floor (volume kept), the head bobs a little
         // more; the feet stay planted. 1.2% at the peak reads as breath at 40 pt without wobbling.
-        var body = c
-        let g = Geometry.ground, b = f.breath
+        var body = fig
+        let b = f.breath
         body.translateBy(x: g.x, y: g.y)
         body.scaleBy(x: 1 - 0.004 * b, y: 1 + 0.012 * b)
         body.translateBy(x: -g.x, y: -g.y)
         shell(body)
+        opening(body, f)
         var head = body
         head.translateBy(x: 0, y: -2.5 * b)
         headLayer(head, f)
-        shaded(c, Geometry.frontFoot.path, Palette.Shade.frontFoot)
+        shaded(fig, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
-    /// Head and neck, one part, masked once by the shell's front rim, so the head can later slide
-    /// into the shell without a seam. Right of neckFadeFrom the neck fades out into the shell's base.
+    /// The dark opening at the front of the shell, shown as the head goes in.
+    static func opening(_ c: GraphicsContext, _ f: Frame) {
+        let k = smoothstep(0.05, 0.7, f.tuck)
+        guard k > 0 else { return }
+        var o = c
+        o.clip(to: Path.smooth(Geometry.shell))
+        o.clip(to: Path.polygon(Geometry.rimMask))
+        glow(o, Glow(c: Geometry.shellOpening.c, r: Geometry.shellOpening.r, color: Palette.opening, opacity: 0.4 * k))
+    }
+
+    /// Head and neck, one part, masked once by the shell's front rim, so the head slides into the
+    /// shell without a seam: the mask stays put while the head moves (pose, tilt, tuck) inside it.
+    /// Right of neckFadeFrom the neck fades out into the shell's base.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
         c.drawLayer { layer in
             layer.clip(to: Path.polygon(Geometry.rimMask))
+            let p = Geometry.headPivot
+            layer.translateBy(x: f.headX + f.tuck * Geometry.tuckShift.x, y: f.headY + f.tuck * Geometry.tuckShift.y)
+            layer.translateBy(x: p.x, y: p.y)
+            layer.rotate(by: .radians(f.tilt))
+            layer.translateBy(x: -p.x, y: -p.y)
             let head = Path.smooth(Geometry.head)
             layer.drawLayer { h in
                 shaded(h, head, Palette.Shade.head)

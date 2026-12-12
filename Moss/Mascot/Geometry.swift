@@ -37,8 +37,8 @@ enum Geometry {
         CGPoint(x: 811.1, y: 677.8), CGPoint(x: 777.8, y: 697.8), CGPoint(x: 711.1, y: 716.7), CGPoint(x: 622.2, y: 724.4),
         CGPoint(x: 533.3, y: 722.2), CGPoint(x: 444.4, y: 720), CGPoint(x: 383.3, y: 715.6), CGPoint(x: 361.1, y: 706.7),
         CGPoint(x: 347.8, y: 701.1), CGPoint(x: 330, y: 692.2), CGPoint(x: 312.2, y: 684.4), CGPoint(x: 294.4, y: 678.9),
-        CGPoint(x: 280, y: 670), CGPoint(x: 267.8, y: 655.6), CGPoint(x: 261.1, y: 642.2), CGPoint(x: 257.8, y: 600),
-        CGPoint(x: 262.2, y: 511.1), CGPoint(x: 268.9, y: 422.2), CGPoint(x: 273.3, y: 372.2),
+        CGPoint(x: 280, y: 670), CGPoint(x: 267.8, y: 655.6), CGPoint(x: 261.1, y: 642.2), CGPoint(x: 253.3, y: 605.6),
+        CGPoint(x: 242.2, y: 533.3), CGPoint(x: 246.7, y: 455.6), CGPoint(x: 262.2, y: 394.4),
     ]
     static let head: [CGPoint] = [
         CGPoint(x: 494.4, y: 607.8), CGPoint(x: 476.7, y: 597.8), CGPoint(x: 463.3, y: 584.4), CGPoint(x: 452.2, y: 570),
@@ -94,7 +94,7 @@ enum Geometry {
     static let smileC2 = CGPoint(x: 300, y: 542.2)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
-    static let tuckShift = CGPoint(x: 333.3, y: 44.4)
+    static let tuckShift = CGPoint(x: 411.1, y: 44.4)
     static let faceCentre = CGPoint(x: 286.7, y: 505.6)
     static let designOrigin = CGPoint(x: 116.7, y: 144.4)
     static let designSize = CGPoint(x: 766.7, y: 666.7)

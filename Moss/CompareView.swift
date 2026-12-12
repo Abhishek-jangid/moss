@@ -7,6 +7,8 @@ import SwiftUI
 /// Panels are #f5f3ef on a plain white screen with no border: check.swift finds them by colour.
 struct CompareView: View {
     @State private var rig = MossRig()
+    @State private var expression: Expression = .idle
+    @State private var cycling = false
 
     var body: some View {
         ScrollView {
@@ -33,8 +35,9 @@ struct CompareView: View {
         .background(Color.white.ignoresSafeArea())
     }
 
-    /// The live Moss on the rig's clock: breathing, blinks and glances. The Code panel above stays the
-    /// rest frame, so the numeric checks see a still.
+    /// The live Moss on the rig's clock: breathing, blinks and glances; expressions as spring targets,
+    /// hop, tuck, talk, drag to look. Cycle runs every expression on the rig's clock (the step 4 gate).
+    /// The Code panel above stays the rest frame, so the numeric checks see a still.
     private var live: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Live").font(.headline)
@@ -43,6 +46,30 @@ struct CompareView: View {
                 .frame(maxWidth: .infinity)
                 .background(Palette.background.opacity(0.6))
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            Text("Drag to make him look; tap his head to hop, his shell to tuck.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Expression.allCases) { e in
+                        Button(e.rawValue.capitalized) {
+                            expression = e
+                            rig.express(e)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(expression == e ? .accentColor : .secondary)
+                    }
+                }
+            }
+            HStack(spacing: 8) {
+                Button("Hop") { rig.hop() }.buttonStyle(.borderedProminent)
+                Button("Tuck") { rig.tuck() }.buttonStyle(.bordered)
+                Button("Talk") { rig.talk() }.buttonStyle(.bordered)
+                Spacer()
+                Toggle("Cycle", isOn: $cycling)
+                    .fixedSize()
+                    .onChange(of: cycling) { _, on in rig.cyclesExpressions = on }
+            }
         }
     }
 

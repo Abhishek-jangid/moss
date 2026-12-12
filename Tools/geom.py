@@ -41,7 +41,8 @@ SHAPES = dict(
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
     # down to y 650 between the feet. Its lower left, between the head and the back foot, follows the
     # person's second red outline (traced every 14-16 px): a round corner under the chin, then along
-    # the top of the back foot to the neck.
+    # the top of the back foot to the neck. Behind the head its left side bulges out in a round front
+    # (x 218 at y 480), hidden at rest; it shows when the head tucks in.
     shell=('smooth', [(260, 310), (281, 289), (301, 271), (321, 256), (341, 243),
                       (361, 233), (381, 226), (401, 219), (430, 212), (460, 210), (490, 211),
                       (520, 216), (560, 227), (600, 247), (640, 278), (670, 309), (700, 352),
@@ -49,7 +50,7 @@ SHAPES = dict(
                       (748, 592), (730, 610), (700, 628), (640, 645), (560, 652), (480, 650),
                       (400, 648), (345, 644), (325, 636),
                       (313, 631), (297, 623), (281, 616), (265, 611), (252, 603), (241, 590), (235, 578),
-                      (232, 540), (236, 460), (242, 380), (246, 335)]),
+                      (228, 545), (218, 480), (222, 410), (236, 355)]),
     # Head and neck: one part, from the person's hand-drawn outline over the master (black line,
     # traced at its centre every 14 px). The head's right edge runs down and ends inside the body at
     # (445, 547); its bottom continues as the neck's underside to the front foot. Closed behind the
@@ -92,7 +93,8 @@ POINTS = dict(
     smileA=(244, 480), smileB=(277.5, 475), smileC1=(252, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
-    tuckShift=(300, 40),      # how far the head travels to hide fully behind the rim
+    tuckShift=(370, 40),      # how far the head travels to hide fully behind the rim (300 left a sliver of
+                              # the head's left edge where the rim juts out at y 520-600)
     faceCentre=(258, 455),    # eyes look relative to here
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
