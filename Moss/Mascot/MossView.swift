@@ -8,7 +8,6 @@ import SwiftUI
 /// against the head and shell, then the rig gets an event.
 struct MossView: View {
     let rig: MossRig
-    var showGrid = false
     var interactive = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,7 +18,6 @@ struct MossView: View {
                 Canvas { ctx, size in
                     let frame = rig.advance(to: timeline.date)
                     Painter.draw(frame, in: ctx, size: size)
-                    if showGrid { GridOverlay.draw(in: ctx, size: size) }
                 }
             }
             .contentShape(Rectangle())
