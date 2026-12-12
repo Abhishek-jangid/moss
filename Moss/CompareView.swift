@@ -6,6 +6,8 @@ import SwiftUI
 ///
 /// Panels are #f5f3ef on a plain white screen with no border: check.swift finds them by colour.
 struct CompareView: View {
+    @State private var rig = MossRig()
+
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
@@ -23,10 +25,25 @@ struct CompareView: View {
                 }
 
                 smallSizes
+
+                live
             }
             .padding()
         }
         .background(Color.white.ignoresSafeArea())
+    }
+
+    /// The live Moss on the rig's clock: breathing, blinks and glances. The Code panel above stays the
+    /// rest frame, so the numeric checks see a still.
+    private var live: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Live").font(.headline)
+            MossView(rig: rig)
+                .aspectRatio(DesignSpace.aspect, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .background(Palette.background.opacity(0.6))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
     }
 
     private var smallSizes: some View {

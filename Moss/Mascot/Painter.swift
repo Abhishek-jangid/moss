@@ -15,8 +15,17 @@ enum Painter {
         shaded(c, Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
         shaded(c, Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
         shaded(c, Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
-        shell(c)
-        headLayer(c, f)
+        // Breathing: shell and head swell up from the floor (volume kept), the head bobs a little
+        // more; the feet stay planted. 1.2% at the peak reads as breath at 40 pt without wobbling.
+        var body = c
+        let g = Geometry.ground, b = f.breath
+        body.translateBy(x: g.x, y: g.y)
+        body.scaleBy(x: 1 - 0.004 * b, y: 1 + 0.012 * b)
+        body.translateBy(x: -g.x, y: -g.y)
+        shell(body)
+        var head = body
+        head.translateBy(x: 0, y: -2.5 * b)
+        headLayer(head, f)
         shaded(c, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
