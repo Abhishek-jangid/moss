@@ -23,7 +23,14 @@ SHAPES = dict(
                           (295, 680), (279, 679), (266, 677), (257, 673), (250, 667), (245, 659),
                           (243, 648), (245, 635), (250, 623), (258, 613), (269, 605), (282, 600),
                           (295, 598), (308, 600), (321, 605), (332, 613), (340, 623), (345, 635)]),
-    backFootR=('ball', (680, 646), (54, 34), 2.6),
+    # Leg 4 (back right), traced from the master's edge row by row and checked against the person's
+    # blue outline (a couple of px inside it): flat at y 680 from x 660 to 702, full round lower
+    # corners ((631, 659), (641, 673); (723, 671)), and a near-vertical right side (x 735 at y 636-644) rising to
+    # (728, 612) where it meets the shell. Its top is behind the shell.
+    backFootR=('smooth', [(627, 648), (630, 659), (635, 667), (641, 673), (649, 677), (662, 679.5),
+                          (696, 680), (710, 678.5), (717, 676), (723, 671.5), (727, 666), (730, 660),
+                          (733, 652), (734, 644), (734, 636), (733, 628), (731, 620), (727, 612),
+                          (715, 600), (680, 598), (645, 606), (628, 628)]),
     frontFoot=('ball', (457, 654), (59, 47), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
@@ -99,6 +106,8 @@ GLOWS = dict(
     # The shell's lit lower left, between the chin and the back foot (#52ae93 at (248, 595)).
     shell=[((246, 594), (38, 34), '62b89c', 1.0)],
     # The neck's underside darkens toward the front foot (#19725e at (395, 640)): panel 10-40 levels light.
+    # Leg 4's lit right rim (#7dcca8 at (726, 640)): panel 5-17 dark down its right side.
+    backFootR=[((724, 640), (16, 30), '7fcea9', 0.55)],
     head=[((390, 632), (105, 32), '1d775f', 0.6),
           # The chin's lower left stays lit to its edge (L 145-149 at (238-250, 574-580)): panel 20-30 dark.
           ((244, 578), (42, 16), '7cc4a3', 0.7)],

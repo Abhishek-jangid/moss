@@ -14,7 +14,7 @@ enum Painter {
 
         shaded(c, Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
         shaded(c, Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
-        shaded(c, Geometry.backFootR.path, Palette.Shade.backFootR)
+        shaded(c, Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
         shell(c)
         headLayer(c, f)
         shaded(c, Geometry.frontFoot.path, Palette.Shade.frontFoot)
