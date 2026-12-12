@@ -32,7 +32,15 @@ enum Painter {
             onNeck.clip(to: neck)
             glow(onNeck, Geometry.roll)
             let head = Path.smooth(Geometry.head)
-            shaded(layer, head, Palette.Shade.head)
+            layer.drawLayer { h in
+                shaded(h, head, Palette.Shade.head)
+                // Where the neck is behind it, the head's lower edge fades into the neck: no line.
+                h.blendMode = .destinationOut
+                h.clip(to: neck)
+                h.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
+                       with: .linearGradient(Gradient(colors: [.clear, .black]),
+                                             startPoint: Geometry.headFadeFrom, endPoint: Geometry.headFadeTo))
+            }
             var onHead = layer
             onHead.clip(to: head)
             face(onHead, f)

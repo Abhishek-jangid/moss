@@ -16,12 +16,12 @@ SHAPES = dict(
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
     # down to y 650 between the feet. The left part runs behind the head and neck.
-    shell=('smooth', [(248, 330), (260, 310), (281, 289), (301, 271), (321, 256), (341, 243),
+    shell=('smooth', [(260, 310), (281, 289), (301, 271), (321, 256), (341, 243),
                       (361, 233), (381, 226), (401, 219), (430, 212), (460, 210), (490, 211),
                       (520, 216), (560, 227), (600, 247), (640, 278), (670, 309), (700, 352),
                       (720, 389), (733, 420), (748, 460), (759, 500), (764, 540), (759, 570),
                       (748, 592), (730, 610), (700, 628), (640, 645), (560, 652), (480, 650),
-                      (400, 620), (320, 540), (260, 420)]),
+                      (400, 620), (320, 540), (260, 420), (247, 360), (244, 338), (250, 322)]),
     # The neck: a dark mass under the chin that merges into the shell's base (no lit neck shows).
     neck=('smooth', [(232, 560), (246, 590), (268, 614), (295, 638), (350, 652), (440, 655),
                      (500, 648), (472, 614), (452, 582), (436, 555), (405, 520), (330, 540)]),
@@ -30,8 +30,7 @@ SHAPES = dict(
     # edge sweeps out and right (433,541), (443,550) into the lit roll (traced per row: strongest drop).
     head=('smooth', [(136, 452), (148, 400), (178, 360), (207, 340), (240, 328), (300, 327),
                      (336, 339), (362, 360), (381, 388), (392, 418), (397, 450), (399, 485),
-                     (402, 505), (407, 520), (416, 533), (432, 545), (448, 556), (446, 570), (425, 582),
-                     (395, 587), (360, 584), (300, 584), (240, 580),
+                     (402, 505), (408, 520), (417, 533), (428, 546), (433, 560), (419, 575), (392, 585), (360, 584), (300, 584), (240, 580),
                      (205, 562), (174, 540), (146, 500)]),
     # Plates: rounded hexagons, corners rounded by plateCorner. Started from a 2x gridded zoom of the
     # master, then fitted by `plates.py hex`: each edge moved to the strongest step along its normal
@@ -56,8 +55,13 @@ SHAPES = dict(
 
 POINTS = dict(
     # Smile: a cubic through the master's measured centreline (y 479 at x 239, 484.5 flat from x 254 to
-    # 263, 474 at x 281; 9.5 px thick): shallow and flat-bottomed, not a pointed quadratic.
-    smileA=(240, 479), smileB=(282, 473.5), smileC1=(249, 487.5), smileC2=(271, 487.5),
+    # 263, 474 at x 281): shallow and flat-bottomed. Then, at the person's gate call, a little shorter
+    # (3 px each end) and thicker (11.5 px).
+    # The head's lower edge fades out over the neck between these heights: in the master the head
+    # blends into the neck under its right half (profiles at x 300-420 show no edge), while its
+    # lower left stays a hard edge against the back foot.
+    headFadeFrom=(0, 548), headFadeTo=(0, 592),
+    smileA=(243, 480), smileB=(279, 475), smileC1=(251, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
     tuckShift=(300, 40),      # how far the head travels to hide fully behind the rim
@@ -65,7 +69,7 @@ POINTS = dict(
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
 )
-SCALARS = dict(plateSoftness=2.5, plateCorner=14, smileWidth=9.5, faceLookX=10, faceLookY=6)
+SCALARS = dict(plateSoftness=2.5, plateCorner=14, smileWidth=11.5, faceLookX=10, faceLookY=6)
 
 # Sampled colours, named by role.
 COLORS = dict(
@@ -100,7 +104,14 @@ ROLL = ((428, 555), (52, 40), '6dc4a2', 0.45)
 RIM = dict(color='c4f4dc', depth=16, opacity=0.22, fade=((640, 400), (720, 430)))
 
 # (centre, radii, hex, opacity) in master px. Placed from fit residuals and the panel check.
-GLOWS = dict()
+GLOWS = dict(neck=[
+    # The neck under the head's left half reads darker in the master (#399576 at (300, 575)) and has
+    # a light lower rim (y 604-614) over a dark crease just above the back foot (#1b7460 at (300, 620)
+    # to 632); without these it read thick.
+    ((300, 578), (75, 28), '399576', 0.7),
+    ((295, 609), (40, 8), '439e80', 0.6),
+    ((300, 626), (55, 10), '1b7460', 0.85),
+])
 
 # Plate opacity gains, calibrated in the Simulator panel with `panel.py <shot> plates` until each
 # plate's edge step in the code matches the image's (fit.py's opacity alone came out 44-92%).
