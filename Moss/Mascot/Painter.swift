@@ -48,10 +48,10 @@ enum Painter {
     /// Right of neckFadeFrom the neck fades out into the shell's base.
     ///
     /// Tucking, the shell's own outline hides the head instead: it pulls back (smaller as it
-    /// recedes) behind the shell's round front and peeks out past it. Masked by the rim line alone,
+    /// recedes) behind the shell's round front, the left eye still showing past it. Masked by the rim line alone,
     /// the head showed through a slot down the middle of the shell, like a hole. The part of the
     /// head over the shell fades out over the first 12% of the tuck; the part past the outline never
-    /// fades, so the head is never see-through there. The peek (tuck 0.14) shows that part only.
+    /// fades, so the head is never see-through there.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
         let rim = Path.polygon(Geometry.rimMask)
         guard f.tuck > 0.001 else { head(c, f, mask: rim, opacity: 1); return }   // at rest: one layer, no seam
@@ -66,7 +66,7 @@ enum Painter {
 
     /// The head's transform for a frame: pose, tilt about the neck, and the tuck (back and smaller).
     static func headTransform(_ f: Frame) -> CGAffineTransform {
-        let p = Geometry.headPivot, back = 1 - 0.3 * f.tuck
+        let p = Geometry.headPivot, back = 1 - 0.2 * f.tuck
         return CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
                                  y: f.headY + f.tuck * Geometry.tuckShift.y)
             .translatedBy(x: p.x, y: p.y).rotated(by: f.tilt).scaledBy(x: back, y: back)
@@ -102,7 +102,7 @@ enum Painter {
         s.clip(to: Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(shell))
         let k = smoothstep(0.02, 0.12, f.tuck)
         for w in stride(from: 6.0, through: 42.0, by: 6.0) {
-            s.stroke(shell, with: .color(Palette.opening.opacity(0.06 * k)), lineWidth: w)
+            s.stroke(shell, with: .color(Palette.opening.opacity((0.04 + 0.05 * Double(f.tuck)) * k)), lineWidth: w)   // deeper in, darker
         }
     }
 

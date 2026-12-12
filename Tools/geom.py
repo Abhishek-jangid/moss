@@ -93,9 +93,8 @@ POINTS = dict(
     smileA=(244, 480), smileB=(277.5, 475), smileC1=(252, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
-    tuckShift=(60, -10),      # how far the head travels back when tucked; it also shrinks to 70% about
-                              # headPivot. Measured: fully inside the shell's outline at tuck 1, and the
-                              # left eye stays past the outline up to tuck 0.21 (the peek is 0.14)
+    tuckShift=(-10, -10),     # tucked, the head also shrinks to 80% about headPivot. Measured: the left
+                              # eye's centre stays 5 units past the shell's outline (its left edge 20)
     faceCentre=(258, 455),    # eyes look relative to here
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),

@@ -164,7 +164,7 @@ final class MossRig {
         case .out: break
         case .goingIn: if tuckClock > 0.45 { tuckPhase = .hidden; tuckClock = 0 }
         case .hidden: if tuckClock > 1.4 { tuckPhase = .peeking; tuckClock = 0 }
-        case .peeking: if tuckClock > 1.1 { tuckPhase = .comingOut; tuckClock = 0 }
+        case .peeking: if tuckClock > 0.7 { tuckPhase = .comingOut; tuckClock = 0 }
         case .comingOut: if tuckClock > 0.6 { tuckPhase = .out; tuckClock = 0 }
         }
     }
@@ -188,9 +188,12 @@ final class MossRig {
 
         switch tuckPhase {
         case .out, .comingOut: set(.tuck, 0)
-        case .goingIn, .hidden: set(.tuck, 1)
+        case .goingIn: set(.tuck, 1)
+        case .hidden:
+            set(.tuck, 1)      // inside the shell, the left eye still showing past its front edge
+            set(.lookX, -0.6)
         case .peeking:
-            set(.tuck, 0.14)   // the head's front and left eye just past the shell's outline
+            set(.tuck, 0.5)    // coming out, step 1: halfway, a short pause, then all the way out
             set(.lookX, -0.6)
             set(.eyeOpen, 1.1)
             set(.smile, 0.5)
