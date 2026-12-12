@@ -96,7 +96,7 @@ POINTS = dict(
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
     # Tucked (tuck 1): the shell leans forward and down over the head, which pulls back a little.
-    tuckShift=(40, 10),       # the head moves back this far and shrinks to 80% about headPivot
+    tuckShift=(58, 14),       # the head moves back this far and shrinks to 72% about headPivot
     lean=(734, 680),          # the shell tips forward and down about its back-right foot (0.03 rad; 0.05 hid the back-left foot)...
     leanShift=(0, 4),         # ...and sinks a little; no forward slide, which lifted its back off the feet
     hunkerLipFrom=(60, -260), # where the lip oval starts, relative to hunkerLip: clear of the head

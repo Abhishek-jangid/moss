@@ -58,7 +58,7 @@ enum Painter {
 
     /// The head's transform for a frame: pose and tilt about the neck, then the tuck: back and smaller.
     static func headTransform(_ f: Frame) -> CGAffineTransform {
-        let p = Geometry.headPivot, k = 1 - 0.2 * f.tuck
+        let p = Geometry.headPivot, k = 1 - 0.28 * f.tuck
         return CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
                                  y: f.headY + f.tuck * Geometry.tuckShift.y)
             .translatedBy(x: p.x, y: p.y).rotated(by: f.tilt).scaledBy(x: k, y: k)
@@ -75,33 +75,36 @@ enum Painter {
 
     /// Tucking, the leaned shell is drawn again over the head inside the lip oval, which slides down
     /// over the head (from hunkerLipFrom) as he tucks: the shell's front edge comes down over him.
-    /// Over the shell itself it draws the same pixels. Along the edge, on the head only: the shell's
-    /// lit rim on the lip, and a soft shadow under it.
+    /// Over the shell itself it draws the same pixels. Along the edge, on the head only: a soft lit
+    /// rim and a soft shadow under it.
     static func hunkerLip(_ c: GraphicsContext, _ f: Frame) {
         let t = f.tuck
         guard t > 0.001 else { return }
         let o = Geometry.hunkerLip, from = Geometry.hunkerLipFrom
         let lip = Path(ellipseIn: o.rect.offsetBy(dx: from.x * (1 - t), dy: from.y * (1 - t)))
         let headNow = Path.smooth(Geometry.head).applying(headTransform(f))
-        let everything = Path(CGRect(x: -500, y: -500, width: 2000, height: 2000))
-        var flap = c
-        flap.clip(to: lip)   // one clip edge only: each extra edge inside the shell left a faint seam
-        flap.concatenate(lean(f))
-        shell(flap, tuck: t)
+        // The leaned shell, masked by the lip oval through a blur: the edge fades over about 20 units
+        // instead of cutting crisply across the head.
+        c.drawLayer { flap in
+            var leaned = flap
+            leaned.concatenate(lean(f))
+            shell(leaned, tuck: t)
+            flap.blendMode = .destinationIn
+            flap.addFilter(.blur(radius: 10))
+            flap.fill(lip, with: .color(.black))
+        }
         // On the head where it shows (left of the rim), so the lip's rim and shadow stop where it does.
         // Clipped one path at a time: a path intersection with the rim polygon came out wrong.
         var onHead = c
         onHead.clip(to: headNow)
         onHead.clip(to: Path.polygon(Geometry.rimMask))
+        // The shadow: a blurred band just below the edge, never clipped at it (that left a crisp step).
         var under = onHead
-        under.clip(to: everything.subtracting(lip))
-        for w in stride(from: 6.0, through: 42.0, by: 6.0) {
-            under.stroke(lip, with: .color(Palette.shadow.opacity(0.06)), lineWidth: w)
-        }
+        under.addFilter(.blur(radius: 9))
+        under.stroke(lip.offsetBy(dx: -4, dy: 16), with: .color(Palette.shadow.opacity(0.22)), lineWidth: 22)
         var rim = onHead
-        rim.clip(to: lip)
-        rim.stroke(lip, with: .color(Color(hex: 0x9BE3C0).opacity(0.55)), lineWidth: 7)
-        rim.stroke(lip, with: .color(Color(hex: 0xC4F2DA).opacity(0.5)), lineWidth: 2.5)
+        rim.addFilter(.blur(radius: 6))
+        rim.stroke(lip, with: .color(Color(hex: 0x9BE3C0).opacity(0.35)), lineWidth: 10)
     }
 
     static func head(_ c: GraphicsContext, _ f: Frame, mask: Path) {
