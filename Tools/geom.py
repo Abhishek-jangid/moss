@@ -11,7 +11,7 @@ SHAPES = dict(
     # makes them flat-bottomed. Their tops are hidden.
     midFoot=('oval', (546, 652), (30, 15)),
     backFootL=('ball', (294, 643), (52, 37), 3.5),   # flat-bottomed at the person's gate call: within 1 px of y 680 from x 269 to 319 (master edge; the blue outline sits ~4 px inside)
-    backFootR=('ball', (680, 646), (54, 34), 2.6),
+    backFootR=('ball', (680, 643), (59, 37), 3.5),   # at the person's call: 10% bigger than measured (54x34) and flat-bottomed, still standing on y 680
     frontFoot=('ball', (457, 654), (59, 47), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band

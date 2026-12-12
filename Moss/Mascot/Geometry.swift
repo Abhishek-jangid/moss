@@ -7,7 +7,7 @@ enum Geometry {
     static let shadow = Oval(c: CGPoint(x: 533.3, y: 766.7), r: CGSize(width: 355.6, height: 31.1))
     static let midFoot = Oval(c: CGPoint(x: 606.7, y: 724.4), r: CGSize(width: 33.3, height: 16.7))
     static let backFootL = Oval(c: CGPoint(x: 326.7, y: 714.4), r: CGSize(width: 57.8, height: 41.1), exponent: 3.5)
-    static let backFootR = Oval(c: CGPoint(x: 755.6, y: 717.8), r: CGSize(width: 60, height: 37.8), exponent: 2.6)
+    static let backFootR = Oval(c: CGPoint(x: 755.6, y: 714.4), r: CGSize(width: 65.6, height: 41.1), exponent: 3.5)
     static let frontFoot = Oval(c: CGPoint(x: 507.8, y: 726.7), r: CGSize(width: 65.6, height: 52.2), exponent: 2.6)
     static let shell: [CGPoint] = [
         CGPoint(x: 288.9, y: 344.4), CGPoint(x: 312.2, y: 321.1), CGPoint(x: 334.4, y: 301.1), CGPoint(x: 356.7, y: 284.4),
