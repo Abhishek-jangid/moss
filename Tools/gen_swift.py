@@ -30,6 +30,9 @@ out.append('    static let designRect = CGRect(origin: designOrigin, size: CGSiz
 for k, v in geom.SCALARS.items():
     out.append(f'    static let {k}: CGFloat = {n(v)}')
 hs = geom.HEAD_SHADOW
+rm = geom.RIM
+out.append(f"    static let rim = (color: {col(rm['color'])}, depth: CGFloat({n(rm['depth'])}), opacity: {rm['opacity']}, fadeFrom: {pt(rm['fade'][0])}, fadeTo: {pt(rm['fade'][1])})")
+out.append(f'    static let roll = {glow(geom.ROLL)}')
 out.append(f"    static let headShadow = (color: {col(hs['color'])}, depth: CGFloat({n(hs['depth'])}), opacity: {hs['opacity']}, fadeFrom: {pt(hs['fade'][0])}, fadeTo: {pt(hs['fade'][1])})")
 out.append(f"    static let grainSize = {geom.GRAIN['size']}")
 out.append(f"    static let grainOpacity: Double = {geom.GRAIN['opacity']}")
@@ -44,9 +47,9 @@ for k, v in shading_fit.FIT.items():
 out.append(f"        /// The floor shadow and contact shadows, fitted to the master's paper below Moss.")
 out.append(f"        static let floor: [Glow] = [{', '.join(glow(g) for g in shading_fit.FIT['floor']['glows'])}]")
 pc = shading_fit.FIT['plate'][0][0]
-out.append(f'        /// The plates: one light overlay, each plate evenly, at the opacity its edge step in the')
-out.append(f'        /// master gives (scute1…4).')
+out.append(f'        /// The plates: one light overlay, each plate evenly, at the opacity in geom.PLATE_OPACITY')
+out.append(f'        /// (scute1…4), calibrated in the panel.')
 out.append(f'        static let plateColor = {col(pc)}')
-out.append(f"        static let plateOpacity: [Double] = [{', '.join(str(o) for _, o in shading_fit.FIT['plate'])}]")
+out.append(f"        static let plateOpacity: [Double] = {geom.PLATE_OPACITY}")
 out += ['    }', '}', '']
 open(sys.argv[1] if len(sys.argv) > 1 else 'Moss/Mascot/Geometry.swift', 'w').write('\n'.join(out))

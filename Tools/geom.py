@@ -24,36 +24,26 @@ SHAPES = dict(
                       (400, 620), (320, 540), (260, 420)]),
     # The neck: a dark mass under the chin that merges into the shell's base (no lit neck shows).
     neck=('smooth', [(232, 560), (246, 590), (268, 614), (295, 638), (350, 652), (440, 655),
-                     (500, 648), (475, 598), (440, 548), (395, 500), (330, 540)]),
+                     (500, 648), (472, 614), (452, 582), (436, 555), (405, 520), (330, 540)]),
     # Head: left and top edges from the outline; right edge where the master drops into the
-    # shell's shadow (a sharp step, measured per row), out to x 424 at y 535; below that it carries
-    # on over the lit roll into the shell as one S-curve (a separate lit neck reads as an extra part).
+    # shell's shadow (a sharp step, measured per row), out to x 417 at y 531. Below that the master's
+    # edge sweeps out and right (433,541), (443,550) into the lit roll (traced per row: strongest drop).
     head=('smooth', [(136, 452), (148, 400), (178, 360), (207, 340), (240, 328), (300, 327),
                      (336, 339), (362, 360), (381, 388), (392, 418), (397, 450), (399, 485),
-                     (405, 509), (415, 526), (427, 544), (431, 563), (420, 580), (385, 586),
-                     (340, 582), (300, 584), (240, 580), (205, 562), (174, 540), (146, 500)]),
-    # Plates: measured by Tools/plates.py (ray every 15 degrees from each plate's centre, edge where
-    # luminance drops most), radii smoothed [1,2,1]. Plate 1's lower left is behind the head, so those points are a guess.
-    scute1=('smooth', [(496, 333), (495, 355), (485, 374), (472, 390), (456, 405), (436, 415), (414, 416),
-                        (393, 414), (372, 410), (349, 397), (332, 375), (324, 352), (322, 330), (326, 310),
-                        (341, 290), (361, 280), (381, 276), (399, 274), (414, 275), (429, 277), (446, 278),
-                        (464, 284), (479, 297), (489, 313)]),
-    scute2=('smooth', [(650, 312), (656, 329), (653, 348), (643, 363), (626, 372), (607, 371), (592, 365),
-                        (578, 361), (566, 356), (553, 351), (539, 342), (529, 329), (519, 312), (512, 291),
-                        (517, 269), (534, 255), (556, 250), (576, 253), (592, 258), (604, 264), (616, 271),
-                        (625, 278), (633, 288), (641, 299)]),
-    scute3=('smooth', [(632, 442), (638, 462), (638, 487), (627, 508), (609, 524), (586, 535), (561, 536),
-                        (538, 531), (515, 523), (495, 508), (481, 488), (471, 465), (468, 442), (476, 419),
-                        (491, 401), (507, 388), (525, 378), (544, 376), (561, 380), (576, 385), (590, 391),
-                        (605, 398), (617, 410), (625, 425)]),
-    scute4=('smooth', [(740, 451), (744, 460), (747, 473), (747, 490), (741, 507), (727, 521), (708, 524),
-                        (691, 516), (677, 504), (668, 491), (662, 477), (659, 464), (656, 451), (652, 436),
-                        (651, 418), (658, 401), (672, 388), (690, 384), (708, 392), (720, 406), (728, 417),
-                        (732, 427), (735, 436), (737, 443)]),
+                     (402, 505), (407, 520), (416, 533), (432, 545), (448, 556), (446, 570), (425, 582),
+                     (395, 587), (360, 584), (300, 584), (240, 580),
+                     (205, 562), (174, 540), (146, 500)]),
+    # Plates: rounded hexagons, corners rounded by plateCorner. Started from a 2x gridded zoom of the
+    # master, then fitted by `plates.py hex`: each edge moved to the strongest step along its normal
+    # (most moved out 4-9 px), corners re-intersected. Plate 1's left edge is behind the head (a guess).
+    scute1=('rounded', [(322, 279), (473, 275), (499, 344), (479, 396), (432, 415), (318, 393)]),
+    scute2=('rounded', [(508, 277), (536, 247), (610, 262), (663, 331), (639, 377), (533, 345)]),
+    scute3=('rounded', [(518, 371), (614, 394), (647, 487), (599, 541), (505, 524), (460, 441)]),
+    scute4=('rounded', [(686, 374), (730, 414), (750, 490), (725, 531), (672, 510), (647, 414)]),
     # The shell's front rim, extended into a region. The head layer is clipped to it once,
     # so the head can slide into the shell without a seam.
-    rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (355, 320), (402, 390), (416, 470),
-                      (434, 535), (440, 590), (470, 620), (490, 1100), (-200, 1100)]),
+    rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (355, 320), (402, 390), (416, 470), (424, 520),
+                      (470, 545), (480, 600), (490, 1100), (-200, 1100)]),
     # The dark opening at the front of the shell, shown as the head goes in.
     shellOpening=('oval', (320, 480), (95, 120)),
     eyeL=('oval', (196, 450), (18.5, 31.5)),   # measured: dark blob boxes, see measure.swift dark
@@ -65,7 +55,9 @@ SHAPES = dict(
 )
 
 POINTS = dict(
-    smileA=(242, 479), smileB=(281, 471), smileCtrl=(259, 496),
+    # Smile: a cubic through the master's measured centreline (y 479 at x 239, 484.5 flat from x 254 to
+    # 263, 474 at x 281; 9.5 px thick): shallow and flat-bottomed, not a pointed quadratic.
+    smileA=(240, 479), smileB=(282, 473.5), smileC1=(249, 487.5), smileC2=(271, 487.5),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
     tuckShift=(300, 40),      # how far the head travels to hide fully behind the rim
@@ -73,7 +65,7 @@ POINTS = dict(
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
 )
-SCALARS = dict(plateSoftness=2.5, smileWidth=7.5, smileDepth=21, faceLookX=10, faceLookY=6)
+SCALARS = dict(plateSoftness=2.5, plateCorner=14, smileWidth=9.5, faceLookX=10, faceLookY=6)
 
 # Sampled colours, named by role.
 COLORS = dict(
@@ -85,10 +77,6 @@ COLORS = dict(
 # (centre, radii, hex, opacity) in master px. Placed from fit residuals and the panel check.
 GLOWS = dict()
 
-# Plate opacity gains, calibrated in the Simulator panel with `panel.py <shot> plates` until each
-# plate's edge step in the code matches the image's (fit.py's opacity alone came out 44-92%).
-# fit.py applies them before fitting the shell's glows, so the glows account for them.
-PLATE_GAIN = [1.84, 1.16, 1.18, 1.25]
 
 # Grain: the master's fine matte texture (high-pass std 0.6-1.8 levels). A 128 px noise tile made in
 # code (seeded, no image asset), one master pixel per noise pixel, overlay-blended into every part.
@@ -100,3 +88,26 @@ GRAIN = dict(size=128, opacity=0.065)
 # Drawn as stacked strokes of the head's outline, clipped to the shell, faded out toward the head's
 # top left from `fade` (clear at the first point, full at the second): a clip box left a hard edge.
 HEAD_SHADOW = dict(color='0e6a55', depth=36, opacity=0.24, fade=((330, 320), (385, 385)))
+
+# The lit roll under the head's lower right (#6dc4a2 at (410, 545)): no outline in the master, so it is
+# one soft glow on the neck, under the head (on the shell too it showed as a halo past the head's
+# curve; a hard outline read as an extra part).
+ROLL = ((428, 555), (52, 40), '6dc4a2', 0.45)
+
+# The shell's rim light along its right side: master profiles at y 350, 450 and 550 brighten over the
+# last 12-15 px inside the edge (+8 to +17 levels against the plain fit). Stacked strokes of the shell
+# outline, clipped to the shell, faded in from the left between the two `fade` points.
+RIM = dict(color='c4f4dc', depth=16, opacity=0.22, fade=((640, 400), (720, 430)))
+
+# (centre, radii, hex, opacity) in master px. Placed from fit residuals and the panel check.
+GLOWS = dict()
+
+# Plate opacity gains, calibrated in the Simulator panel with `panel.py <shot> plates` until each
+# plate's edge step in the code matches the image's (fit.py's opacity alone came out 44-92%).
+# fit.py applies them before fitting the shell's glows, so the glows account for them.
+PLATE_GAIN = [1.84, 1.16, 1.18, 1.25]
+
+# Plate opacities: fit.py's edge-step opacity x PLATE_GAIN, copied here so they can be calibrated in the
+# panel without a refit. Checked with `panel.py <shot> inner` (plate interiors within +4 levels) and
+# `panel.py <shot> plates` (edge steps 0.7-1.35x the master's).
+PLATE_OPACITY = [0.19, 0.313, 0.188, 0.166]

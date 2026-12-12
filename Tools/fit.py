@@ -13,7 +13,7 @@ import geom
 MASTER = 'Moss/Assets.xcassets/MossMaster.imageset/moss-master.png'
 STEP = 3          # sample every 3 master px
 BINS = 14
-GLOWS = dict(shell=4, head=3, neck=2, frontFoot=2, backFootL=1, backFootR=1, midFoot=1)   # glows fitted per part
+GLOWS = dict(shell=6, head=3, neck=2, frontFoot=2, backFootL=1, backFootR=1, midFoot=1)   # glows fitted per part
 
 def load(path=MASTER):
     bmp = os.path.join(tempfile.mkdtemp(), 'm.bmp')

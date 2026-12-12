@@ -25,7 +25,12 @@ enum Painter {
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
         c.drawLayer { layer in
             layer.clip(to: Path.polygon(Geometry.rimMask))
-            shaded(layer, Path.smooth(Geometry.neck), Palette.Shade.neck)
+            let neck = Path.smooth(Geometry.neck)
+            shaded(layer, neck, Palette.Shade.neck)
+            // The lit roll under the head: on the neck only (on the shell it haloed past the head).
+            var onNeck = layer
+            onNeck.clip(to: neck)
+            glow(onNeck, Geometry.roll)
             let head = Path.smooth(Geometry.head)
             shaded(layer, head, Palette.Shade.head)
             var onHead = layer
@@ -34,12 +39,13 @@ enum Painter {
         }
     }
 
-    /// The shell, then its four plates: rounded hexagons (measured outlines), each evenly lighter.
+    /// The shell, then its four plates: rounded hexagons, each evenly lighter.
     static func shell(_ c: GraphicsContext) {
         let shell = Path.smooth(Geometry.shell)
         shaded(c, shell, Palette.Shade.shell)
         var inShell = c
         inShell.clip(to: shell)
+        rimLight(inShell, shell)
         headShadow(inShell)
         // Two fills per plate, the second inset by plateSoftness: a soft edge about as wide as the
         // master's (3 px), still definite.
@@ -53,9 +59,25 @@ enum Painter {
                 return CGPoint(x: c.x + (p.x - c.x) * k, y: c.y + (p.y - c.y) * k)
             }
             for outline in [plate, inset] {
-                inShell.fill(Path.smooth(outline),
+                inShell.fill(Path.roundedPolygon(outline, radius: Geometry.plateCorner),
                              with: .color(colour.opacity(opacity / 2)))
             }
+        }
+    }
+
+    /// The shell's rim light down its right side: stacked strokes of its outline (half of each falls
+    /// outside and is clipped), faded in from the left so it only shows on the right.
+    static func rimLight(_ c: GraphicsContext, _ shell: Path) {
+        let rim = Geometry.rim
+        c.drawLayer { s in
+            let steps = 6
+            for i in 1...steps {
+                s.stroke(shell, with: .color(rim.color.opacity(rim.opacity / Double(steps))),
+                         lineWidth: rim.depth * 2 * CGFloat(i) / CGFloat(steps))
+            }
+            s.blendMode = .destinationIn
+            s.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
+                   with: .linearGradient(Gradient(colors: [.clear, .black]), startPoint: rim.fadeFrom, endPoint: rim.fadeTo))
         }
     }
 
@@ -138,28 +160,29 @@ enum Painter {
         }
     }
 
+    /// The smile: a cubic through the master's measured centreline. `smile` scales how far the
+    /// controls sit below the line between the ends (1 = the master, 0 flat, < 0 a frown).
     static func mouth(_ c: GraphicsContext, _ f: Frame) {
-        let a = Geometry.smileA, b = Geometry.smileB, q = Geometry.smileCtrl
-        let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
-        // smile = 1 puts the control point exactly where the master's is.
-        let ctrl = CGPoint(x: mid.x + (q.x - mid.x) * f.smile, y: mid.y + (q.y - mid.y) * f.smile)
+        let a = Geometry.smileA, b = Geometry.smileB
+        func lerpBelow(_ q: CGPoint, _ k: CGFloat) -> CGPoint {
+            let t = (q.x - a.x) / (b.x - a.x)
+            let base = CGPoint(x: q.x, y: a.y + (b.y - a.y) * t)
+            return CGPoint(x: q.x, y: base.y + (q.y - base.y) * k)
+        }
+        let c1 = lerpBelow(Geometry.smileC1, f.smile), c2 = lerpBelow(Geometry.smileC2, f.smile)
         let ink = StrokeStyle(lineWidth: Geometry.smileWidth, lineCap: .round, lineJoin: .round)
+        var p = Path()
+        p.move(to: a)
         if f.mouthOpen > 0.02 {
-            let top = CGPoint(x: mid.x + (q.x - mid.x) * f.smile * 0.25, y: mid.y + (q.y - mid.y) * f.smile * 0.25)
-            let bottom = CGPoint(x: ctrl.x, y: ctrl.y + f.mouthOpen * 30)
-            var p = Path()
-            p.move(to: a)
-            p.addQuadCurve(to: b, control: top)
-            p.addQuadCurve(to: a, control: bottom)
+            // Open: the top lip flattens, the bottom drops.
+            p.addCurve(to: b, control1: lerpBelow(Geometry.smileC1, f.smile * 0.25), control2: lerpBelow(Geometry.smileC2, f.smile * 0.25))
+            p.addCurve(to: a, control1: CGPoint(x: c2.x, y: c2.y + f.mouthOpen * 30), control2: CGPoint(x: c1.x, y: c1.y + f.mouthOpen * 30))
             p.closeSubpath()
             c.fill(p, with: .color(Palette.eye))
-            c.stroke(p, with: .color(Palette.eye), style: ink)
         } else {
-            var p = Path()
-            p.move(to: a)
-            p.addQuadCurve(to: b, control: ctrl)
-            c.stroke(p, with: .color(Palette.eye), style: ink)
+            p.addCurve(to: b, control1: c1, control2: c2)
         }
+        c.stroke(p, with: .color(Palette.eye), style: ink)
     }
 
     static func smoothstep(_ e0: CGFloat, _ e1: CGFloat, _ x: CGFloat) -> Double {

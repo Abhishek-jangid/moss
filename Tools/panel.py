@@ -36,14 +36,16 @@ def L(panel, mx, my, k=1):
 
 if mode == 'plates':
     for k in ('scute1', 'scute2', 'scute3', 'scute4'):
-        poly = fit.smooth(geom.SHAPES[k][1], 4)
+        poly = fit.outline(k)
         cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
         st = {'image': [], 'code': []}
-        for i in range(0, len(poly), 2):
+        for i in range(len(poly)):            # 25/50/75% along each edge: clear of the rounded corners
             (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % len(poly)]
             nx, ny = -(y1 - y0), x1 - x0; ln = math.hypot(nx, ny) or 1; nx /= ln; ny /= ln
             if (cx - x0) * nx + (cy - y0) * ny < 0: nx, ny = -nx, -ny
-            for p in st: st[p].append(L(p, x0 + nx * 5, y0 + ny * 5) - L(p, x0 - nx * 5, y0 - ny * 5))
+            for t in (0.25, 0.5, 0.75):
+                ex, ey = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
+                for p in st: st[p].append(L(p, ex + nx * 5, ey + ny * 5) - L(p, ex - nx * 5, ey - ny * 5))
         med = {p: sorted(v)[len(v) // 2] for p, v in st.items()}
         print(f"{k}: edge step image {med['image']:+5.1f}  code {med['code']:+5.1f}  ratio {med['code'] / med['image']:.2f}")
 elif mode == 'grain':
@@ -65,3 +67,23 @@ elif mode == 'feet':
         for y in range(y0, y1 + 1, 4):
             a, b = L('image', x, y), L('code', x, y)
             print(f"   y {y}: image {a:5.1f}  code {b:5.1f}  Δ {b - a:+5.1f}")
+
+if mode == 'inner':
+    # Each plate's interior (its hexagon shrunk to 70% about the centroid), mean luminance image vs
+    # code, and the opacity that would match it: L = base + op * (Lplate - base).
+    LP = 0.299 * 0xd6 + 0.587 * 0xfa + 0.114 * 0xe6
+    def inside(poly, x, y):
+        c = False
+        for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1]):
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0): c = not c
+        return c
+    for i, k in enumerate(('scute1', 'scute2', 'scute3', 'scute4')):
+        poly = geom.SHAPES[k][1]; op = geom.PLATE_OPACITY[i]
+        cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
+        small = [(cx + (x - cx) * 0.7, cy + (y - cy) * 0.7) for x, y in poly]
+        if k == 'scute1': small = [p for p in small]   # its left is behind the head: keep x > 400 below
+        pts = [(x, y) for x in range(250, 800, 6) for y in range(240, 560, 6) if inside(small, x, y)
+               and not (k == 'scute1' and x < 400)]
+        im = sum(L('image', x, y) for x, y in pts) / len(pts); co = sum(L('code', x, y) for x, y in pts) / len(pts)
+        new = op + (im - co) * (1 - op) / (LP - co)
+        print(f'{k}: interior L image {im:6.1f}  code {co:6.1f}  Δ {co - im:+5.1f}  opacity {op} -> {new:.3f}  ({len(pts)} pts)')
