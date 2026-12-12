@@ -21,7 +21,7 @@ enum Painter {
         b.translateBy(x: -g.x, y: -g.y)
 
         let tuckFeet = 1 - 0.35 * f.tuck
-        shaded(b, Geometry.midFoot.path, Palette.Shade.midFoot, top: Geometry.midFoot.top, bottom: Geometry.midFoot.bottom)
+        shaded(b, Geometry.midFoot.bunPath, Palette.Shade.midFoot, top: Geometry.midFoot.top, bottom: Geometry.midFoot.bottom)
 
         // The breath swells the shell and body a little, from the floor up.
         var breathing = b
@@ -34,7 +34,7 @@ enum Painter {
         shell(breathing, f)
         headLayer(b, f)
         let ff = Geometry.frontFoot.squeezed(tuckFeet)
-        shaded(b, ff.path, Palette.Shade.frontFoot, top: ff.top, bottom: ff.bottom)
+        shaded(b, ff.bunPath, Palette.Shade.frontFoot, top: ff.top, bottom: ff.bottom)
     }
 
     // MARK: Parts
@@ -59,7 +59,7 @@ enum Painter {
         let light = Glow(c: CGPoint(x: f.c.x + f.r.width * g.offset.x, y: f.c.y + f.r.height * g.offset.y),
                          r: CGSize(width: f.r.width * g.scale.width, height: f.r.height * g.scale.height),
                          color: g.color, opacity: g.opacity)
-        shaded(c, f.path, Palette.Shade.backFoot, top: f.top, bottom: f.bottom, extra: [light])
+        shaded(c, f.bunPath, Palette.Shade.backFoot, top: f.top, bottom: f.bottom, extra: [light])
     }
 
     static func shell(_ c: GraphicsContext, _ f: Frame) {
@@ -67,14 +67,18 @@ enum Painter {
         shaded(c, shell, Palette.Shade.shell, top: shell.boundingRect.minY, bottom: shell.boundingRect.maxY)
         var inShell = c
         inShell.clip(to: shell)
-        // The plates: lighter, soft-edged.
-        let sg = Palette.Shade.scuteGlow
+        // The plates: rounded hexagons, evenly lighter, with a slightly lighter core
+        // so the edge reads soft but definite, as in the master.
+        let pl = Palette.Shade.plate
         for plate in Geometry.scutes {
+            inShell.fill(Path.roundedPolygon(plate, radius: Geometry.plateCorner),
+                         with: .color(pl.color.opacity(pl.fill)))
             let centre = CGPoint(x: plate.map(\.x).reduce(0, +) / CGFloat(plate.count),
                                  y: plate.map(\.y).reduce(0, +) / CGFloat(plate.count))
-            var p = inShell
-            p.clip(to: Path.smooth(plate))
-            glow(p, Glow(c: centre, r: sg.r, color: sg.color, opacity: sg.opacity))
+            let inner = plate.map { CGPoint(x: centre.x + ($0.x - centre.x) * pl.inset,
+                                            y: centre.y + ($0.y - centre.y) * pl.inset) }
+            inShell.fill(Path.roundedPolygon(inner, radius: Geometry.plateCorner * pl.inset),
+                         with: .color(pl.color.opacity(pl.core)))
         }
         // The opening the head goes into, visible only as the head leaves it.
         if f.tuck > 0.01 {
@@ -83,7 +87,7 @@ enum Painter {
         }
     }
 
-    /// Neck, head and face move as one, masked once by the shell's front rim,
+    /// Chest, neck, head and face move as one, masked once by the shell's front rim,
     /// so the head can slide into the shell without a seam.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
         c.drawLayer { layer in
@@ -95,6 +99,8 @@ enum Painter {
             layer.rotate(by: .radians(Double(f.tilt)))
             layer.translateBy(x: -pivot.x, y: -pivot.y)
 
+            let chest = Geometry.chest
+            shaded(layer, chest.path, Palette.Shade.chest, top: chest.top, bottom: chest.bottom)
             let neck = Path.smooth(Geometry.neck)
             shaded(layer, neck, Palette.Shade.neck, top: neck.boundingRect.minY, bottom: neck.boundingRect.maxY)
             let head = Path.smooth(Geometry.head)

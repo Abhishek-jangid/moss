@@ -41,8 +41,8 @@ for k, (yr, ss, gl) in geom.SHADING.items():
     y = f'({n(yr[0])}, {n(yr[1])})' if yr else 'nil'
     out.append(f'        static let {k} = PartShade(span: {y}, stops: {stops(ss)},')
     out.append(f'            glows: [' + ', '.join(glow(g) for g in gl) + '])')
-r, h, a = geom.SCUTE_GLOW
-out.append(f'        static let scuteGlow = (r: {sz(r)}, color: {col(h)}, opacity: {a})')
+pl = geom.PLATE
+out.append(f"        static let plate = (color: {col(pl['color'])}, fill: {pl['fill']}, core: {pl['core']}, inset: CGFloat({pl['inset']}))")
 o, r, h, a = geom.BACKFOOT_GLOW
 out.append(f'        static let backFootGlow = (offset: CGPoint(x: {o[0]}, y: {o[1]}), scale: CGSize(width: {r[0]}, height: {r[1]}), color: {col(h)}, opacity: {a})')
 out += ['    }', '}', '']
