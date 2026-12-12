@@ -32,7 +32,6 @@ for k, v in geom.SCALARS.items():
 hs = geom.HEAD_SHADOW
 rm = geom.RIM
 out.append(f"    static let rim = (color: {col(rm['color'])}, depth: CGFloat({n(rm['depth'])}), opacity: {rm['opacity']}, fadeFrom: {pt(rm['fade'][0])}, fadeTo: {pt(rm['fade'][1])})")
-out.append(f'    static let roll = {glow(geom.ROLL)}')
 out.append(f"    static let headShadow = (color: {col(hs['color'])}, depth: CGFloat({n(hs['depth'])}), opacity: {hs['opacity']}, fadeFrom: {pt(hs['fade'][0])}, fadeTo: {pt(hs['fade'][1])})")
 out.append(f"    static let grainSize = {geom.GRAIN['size']}")
 out.append(f"    static let grainOpacity: Double = {geom.GRAIN['opacity']}")

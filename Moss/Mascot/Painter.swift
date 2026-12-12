@@ -20,26 +20,18 @@ enum Painter {
         shaded(c, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
-    /// Neck and head, masked once by the shell's front rim, so the head can later slide
-    /// into the shell without a seam.
+    /// Head and neck, one part, masked once by the shell's front rim, so the head can later slide
+    /// into the shell without a seam. Right of neckFadeFrom the neck fades out into the shell's base.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
         c.drawLayer { layer in
             layer.clip(to: Path.polygon(Geometry.rimMask))
-            let neck = Path.smooth(Geometry.neck)
-            shaded(layer, neck, Palette.Shade.neck)
-            // The lit roll under the head: on the neck only (on the shell it haloed past the head).
-            var onNeck = layer
-            onNeck.clip(to: neck)
-            glow(onNeck, Geometry.roll)
             let head = Path.smooth(Geometry.head)
             layer.drawLayer { h in
                 shaded(h, head, Palette.Shade.head)
-                // Where the neck is behind it, the head's lower edge fades into the neck: no line.
                 h.blendMode = .destinationOut
-                h.clip(to: neck)
                 h.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
                        with: .linearGradient(Gradient(colors: [.clear, .black]),
-                                             startPoint: Geometry.headFadeFrom, endPoint: Geometry.headFadeTo))
+                                             startPoint: Geometry.neckFadeFrom, endPoint: Geometry.neckFadeTo))
             }
             var onHead = layer
             onHead.clip(to: head)

@@ -4,6 +4,7 @@
 #   plates  each plate's median luminance step across its edge (5 px in vs 5 px out), image vs code
 #   grain   fine texture: std of luminance minus its 5x5 local mean, in flat patches, image vs code
 #   feet    luminance down each foot's centre line and onto the floor, image vs code
+#   region  x0 x1 y0 y1 step: code minus image luminance on a grid, image luminance in brackets
 import math, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import fit, geom
@@ -108,3 +109,10 @@ if mode == 'face':
                 xs = [q[0] / 2 for q in c]; ys = [q[1] / 2 for q in c]
                 print(f'{name:5s} {p:5s} x {min(xs):5.1f}-{max(xs):5.1f}  y {min(ys):5.1f}-{max(ys):5.1f}  '
                       f'centre ({sum(xs)/len(xs):5.1f},{sum(ys)/len(ys):5.1f})  area {len(c)/4:6.1f}')
+
+if mode == 'region':
+    # region x0 x1 y0 y1 step: code minus image luminance on a grid (master px), image L in brackets
+    x0, x1, y0, y1, st = map(int, sys.argv[3:8])
+    print('      ' + ''.join(f'{x:>9d}' for x in range(x0, x1 + 1, st)))
+    for y in range(y0, y1 + 1, st):
+        print(f'y {y:4d}' + ''.join(f'{L("code", x, y, 2) - L("image", x, y, 2):+5.0f}({L("image", x, y, 2):3.0f})'[:9].rjust(9) for x in range(x0, x1 + 1, st)))
