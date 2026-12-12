@@ -12,7 +12,7 @@ enum Painter {
 
         groundShadow(c)
 
-        shaded(c, Geometry.midFoot.path, Palette.Shade.midFoot)
+        shaded(c, Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
         shaded(c, Geometry.backFootL.path, Palette.Shade.backFootL)
         shaded(c, Geometry.backFootR.path, Palette.Shade.backFootR)
         shell(c)

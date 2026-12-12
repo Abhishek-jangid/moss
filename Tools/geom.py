@@ -9,7 +9,12 @@ SHAPES = dict(
     # foot 110/95/48 px at y 680/690/700; 2.6 gives 108/90/38; 3 matched better but looked boxy).
     # Not traced from dark pixels: that picks up the contact shadow and
     # makes them flat-bottomed. Their tops are hidden.
-    midFoot=('oval', (546, 652), (30, 15)),
+    # Mid foot, at the person's call: 10% bigger and flat-bottomed like the master's. The master's is flat
+    # along y 668 from x 518 to 550, then turns up in a round corner (radius ~16) to its right end at
+    # (578, 652); here the corner is ~18 and the base y 670. Its top is behind the shell, its left behind
+    # the front foot.
+    midFoot=('smooth', [(505, 640), (545, 637), (570, 640), (579, 645), (581, 652), (577, 660),
+                        (569, 666), (556, 670), (535, 670.5), (515, 670), (505, 662)]),
     backFootL=('ball', (295, 644), (52, 35), 2.6),
     backFootR=('ball', (680, 646), (54, 34), 2.6),
     frontFoot=('ball', (457, 654), (59, 47), 2.6),
