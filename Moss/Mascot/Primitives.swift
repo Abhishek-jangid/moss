@@ -18,23 +18,13 @@ struct Glow {
     let opacity: Double
 }
 
-/// A radial gradient's ellipse. Relative: centre as a fraction of the part's half size from
-/// its middle, radii as a fraction of its half size. Otherwise design-grid units.
-struct Radial {
-    let relative: Bool
+/// How one part is shaded: an elliptical radial gradient (centre, radii, stops) fitted to the
+/// master, clipped to the part, plus soft glows.
+struct PartShade {
     let c: CGPoint
     let r: CGSize
-}
-
-/// How one part is shaded: a gradient in the master's light direction plus soft glows.
-/// With `radial`, the part shades like a sphere lit from the upper left; without it,
-/// the gradient runs top to bottom.
-struct PartShade {
-    /// Linear gradient start and end on the y axis, or nil for the part's own top and bottom.
-    let span: (CGFloat, CGFloat)?
     let stops: [Gradient.Stop]
     let glows: [Glow]
-    let radial: Radial?
 }
 
 extension Color {

@@ -1,5 +1,5 @@
 # Emits Geometry.swift (shapes, points, colours, shading on the 1000-unit grid) from geom.py.
-import sys, geom
+import sys, geom, shading_fit
 K = 1000/900
 def n(v): 
     v = v*K; s = f'{v:.1f}'; return s[:-2] if s.endswith('.0') else s
@@ -30,10 +30,9 @@ for k, v in geom.SCALARS.items():
 out += ['}', '', '/// Colours sampled from the master, named by role.', 'enum Palette {']
 for k, v in geom.COLORS.items():
     out.append(f'    static let {k} = {col(v)}')
-out.append('    /// Stage 1: one flat mid tone per part.')
-out.append('    enum Flat {')
-for k, v in geom.FLAT.items():
-    out.append(f'        static let {k} = {col(v)}')
-out.append('    }')
-out += ['}', '']
+out.append('    /// Sphere shading fitted to the master by fit.py: an elliptical radial gradient per part.')
+out.append('    enum Shade {')
+for k, v in shading_fit.FIT.items():
+    out.append(f"        static let {k} = PartShade(c: {pt(v['c'])}, r: {sz(v['r'])}, stops: {stops(v['stops'])}, glows: [{', '.join(glow(g) for g in v['glows'] + geom.GLOWS.get(k, []))}])")
+out += ['    }', '}', '']
 open(sys.argv[1] if len(sys.argv) > 1 else 'Moss/Mascot/Geometry.swift', 'w').write('\n'.join(out))

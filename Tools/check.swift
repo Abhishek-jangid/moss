@@ -22,6 +22,12 @@ func rgb(_ x: Int, _ y: Int) -> (Int, Int, Int) {
     let i = (min(max(y, 0), H - 1) * W + min(max(x, 0), W - 1)) * 4
     return (Int(px[i]), Int(px[i + 1]), Int(px[i + 2]))
 }
+/// Mean of a 3x3 window: the master has a fine grain the code doesn't draw.
+func avg(_ x: Int, _ y: Int) -> (Int, Int, Int) {
+    var t = (0, 0, 0)
+    for dy in -1...1 { for dx in -1...1 { let c = rgb(x + dx, y + dy); t.0 += c.0; t.1 += c.1; t.2 += c.2 } }
+    return (t.0 / 9, t.1 / 9, t.2 / 9)
+}
 func isPanelBG(_ c: (Int, Int, Int)) -> Bool { abs(c.0 - 0xf5) < 4 && abs(c.1 - 0xf3) < 4 && abs(c.2 - 0xef) < 4 }
 func lum(_ c: (Int, Int, Int)) -> Double { 0.299 * Double(c.0) + 0.587 * Double(c.1) + 0.114 * Double(c.2) }
 
@@ -50,19 +56,24 @@ let imageAt = mapper(r[0]), codeAt = mapper(r[1])
 print("panels at y \(top): image x \(r[0]), code x \(r[1]), screenshot \(W)x\(H)")
 
 // Points in master pixels across the design rect.
-var onlyImage = 0, onlyCode = 0, both = 0
+var onlyImage = 0, onlyCode = 0, both = 0, faces = 0
 var diffs: [(Double, Int, Int, (Int, Int, Int), (Int, Int, Int))] = []
 var map: [String] = []
 for my in stride(from: 130, through: 730, by: step) {
     var line = ""
     for mx in stride(from: 105, through: 795, by: step) {
         let a = imageAt(Double(mx), Double(my)), b = codeAt(Double(mx), Double(my))
-        let ca = rgb(a.0, a.1), cb = rgb(b.0, b.1)
+        let ca = avg(a.0, a.1), cb = avg(b.0, b.1)
         // "Moss" = green-tinted or near black (eyes); the grey floor shadow is not Moss.
         let ma = ca.1 - ca.0 > 20 || lum(ca) < 90, mb = cb.1 - cb.0 > 20 || lum(cb) < 90
         switch (ma, mb) {
-        case (true, true): both += 1; let d = abs(lum(ca) - lum(cb)); diffs.append((d, mx, my, ca, cb))
-            line += d <= 4 ? "." : d <= 10 ? ":" : d <= 20 ? "o" : "#"
+        case (true, true):
+            both += 1
+            let d = lum(cb) - lum(ca)
+            // The face (eyes, mouth, glints) is excluded from the shading stats, not from the map.
+            let face = lum(ca) < 110 || (ca.0 > 200 && abs(ca.0 - ca.1) < 15)
+            if face { faces += 1 } else { diffs.append((abs(d), mx, my, ca, cb)) }
+            line += abs(d) <= 4 ? "." : abs(d) <= 10 ? ":" : face ? "f" : d > 0 ? (d <= 20 ? "l" : "L") : (d <= -20 ? "D" : "d")
         case (true, false): onlyImage += 1; line += "-"
         case (false, true): onlyCode += 1; line += "+"
         default: line += " "
@@ -74,12 +85,12 @@ print("silhouette: both \(both), image only (-) \(onlyImage), code only (+) \(on
 if !diffs.isEmpty {
     let ds = diffs.map(\.0).sorted()
     func within(_ t: Double) -> String { String(format: "%.0f%%", 100 * Double(ds.filter { $0 <= t }.count) / Double(ds.count)) }
-    print("luminance over \(ds.count) shared points: mean |ΔL| \(String(format: "%.1f", ds.reduce(0, +) / Double(ds.count))), median \(String(format: "%.1f", ds[ds.count / 2])), ≤4: \(within(4)), ≤8: \(within(8)), ≤15: \(within(15))")
+    print("luminance over \(ds.count) shared points (\(faces) face points left out), 3x3 means: mean |ΔL| \(String(format: "%.1f", ds.reduce(0, +) / Double(ds.count))), median \(String(format: "%.1f", ds[ds.count / 2])), ≤4: \(within(4)), ≤8: \(within(8)), ≤15: \(within(15))")
     func hex(_ c: (Int, Int, Int)) -> String { String(format: "%02x%02x%02x", c.0, c.1, c.2) }
     print("worst points (master px): image → code")
     for d in diffs.sorted(by: { $0.0 > $1.0 }).prefix(12) {
         print(String(format: "  (%3d,%3d)  #%@ → #%@  ΔL %+.0f", d.1, d.2, hex(d.3), hex(d.4), lum(d.4) - lum(d.3)))
     }
 }
-print("map: . ≤4  : ≤10  o ≤20  # >20  - image only  + code only   (rows y 130…730, cols x 105…795, every \(step) px)")
+print("map: . ≤4  : ≤10  l/L code lighter ≤20/>20  d/D code darker  f face  - image only  + code only   (rows y 130…730, cols x 105…795, every \(step) px)")
 map.forEach { print("  |" + $0 + "|") }

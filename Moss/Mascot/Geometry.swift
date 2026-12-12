@@ -6,26 +6,43 @@ import SwiftUI
 enum Geometry {
     static let shadow = Oval(c: CGPoint(x: 533.3, y: 766.7), r: CGSize(width: 355.6, height: 31.1))
     static let midFoot = Oval(c: CGPoint(x: 606.7, y: 724.4), r: CGSize(width: 35.6, height: 17.8))
-    static let backFootL = Oval(c: CGPoint(x: 327.8, y: 715.6), r: CGSize(width: 57.8, height: 37.8))
-    static let backFootR = Oval(c: CGPoint(x: 756.7, y: 716.7), r: CGSize(width: 60, height: 37.8))
-    static let frontFoot = Oval(c: CGPoint(x: 507.8, y: 726.7), r: CGSize(width: 65.6, height: 52.2))
+    static let backFootL: [CGPoint] = [
+        CGPoint(x: 327.8, y: 677.8), CGPoint(x: 366.7, y: 682.2), CGPoint(x: 385.6, y: 700), CGPoint(x: 388.9, y: 724.4),
+        CGPoint(x: 380, y: 738.9), CGPoint(x: 361.1, y: 750), CGPoint(x: 327.8, y: 754.4), CGPoint(x: 294.4, y: 751.1),
+        CGPoint(x: 277.8, y: 741.1), CGPoint(x: 270, y: 722.2), CGPoint(x: 273.3, y: 697.8), CGPoint(x: 291.1, y: 682.2),
+    ]
+    static let backFootR: [CGPoint] = [
+        CGPoint(x: 756.7, y: 678.9), CGPoint(x: 794.4, y: 683.3), CGPoint(x: 813.3, y: 697.8), CGPoint(x: 816.7, y: 716.7),
+        CGPoint(x: 812.2, y: 735.6), CGPoint(x: 800, y: 747.8), CGPoint(x: 766.7, y: 755.6), CGPoint(x: 733.3, y: 753.3),
+        CGPoint(x: 711.1, y: 745.6), CGPoint(x: 698.9, y: 731.1), CGPoint(x: 697.8, y: 711.1), CGPoint(x: 716.7, y: 685.6),
+    ]
+    static let frontFoot: [CGPoint] = [
+        CGPoint(x: 507.8, y: 674.4), CGPoint(x: 546.7, y: 681.1), CGPoint(x: 567.8, y: 700), CGPoint(x: 574.4, y: 726.7),
+        CGPoint(x: 568.9, y: 755.6), CGPoint(x: 558.9, y: 767.8), CGPoint(x: 531.1, y: 777.8), CGPoint(x: 484.4, y: 777.8),
+        CGPoint(x: 454.4, y: 767.8), CGPoint(x: 445.6, y: 755.6), CGPoint(x: 442.2, y: 726.7), CGPoint(x: 448.9, y: 700),
+        CGPoint(x: 470, y: 681.1),
+    ]
     static let shell: [CGPoint] = [
-        CGPoint(x: 272.2, y: 372.2), CGPoint(x: 283.3, y: 350), CGPoint(x: 311.1, y: 317.8), CGPoint(x: 355.6, y: 281.1),
-        CGPoint(x: 422.2, y: 247.8), CGPoint(x: 511.1, y: 232.2), CGPoint(x: 600, y: 244.4), CGPoint(x: 666.7, y: 274.4),
-        CGPoint(x: 733.3, y: 331.1), CGPoint(x: 777.8, y: 391.1), CGPoint(x: 814.4, y: 466.7), CGPoint(x: 837.8, y: 533.3),
-        CGPoint(x: 848.9, y: 600), CGPoint(x: 840, y: 644.4), CGPoint(x: 817.8, y: 673.3), CGPoint(x: 777.8, y: 697.8),
-        CGPoint(x: 711.1, y: 716.7), CGPoint(x: 622.2, y: 724.4), CGPoint(x: 533.3, y: 722.2), CGPoint(x: 444.4, y: 688.9),
-        CGPoint(x: 355.6, y: 600), CGPoint(x: 288.9, y: 466.7),
+        CGPoint(x: 275.6, y: 366.7), CGPoint(x: 288.9, y: 344.4), CGPoint(x: 312.2, y: 321.1), CGPoint(x: 334.4, y: 301.1),
+        CGPoint(x: 356.7, y: 284.4), CGPoint(x: 378.9, y: 270), CGPoint(x: 401.1, y: 258.9), CGPoint(x: 423.3, y: 251.1),
+        CGPoint(x: 445.6, y: 243.3), CGPoint(x: 477.8, y: 235.6), CGPoint(x: 511.1, y: 233.3), CGPoint(x: 544.4, y: 234.4),
+        CGPoint(x: 577.8, y: 240), CGPoint(x: 622.2, y: 252.2), CGPoint(x: 666.7, y: 274.4), CGPoint(x: 711.1, y: 308.9),
+        CGPoint(x: 744.4, y: 343.3), CGPoint(x: 777.8, y: 391.1), CGPoint(x: 800, y: 432.2), CGPoint(x: 814.4, y: 466.7),
+        CGPoint(x: 831.1, y: 511.1), CGPoint(x: 843.3, y: 555.6), CGPoint(x: 848.9, y: 600), CGPoint(x: 843.3, y: 633.3),
+        CGPoint(x: 831.1, y: 657.8), CGPoint(x: 811.1, y: 677.8), CGPoint(x: 777.8, y: 697.8), CGPoint(x: 711.1, y: 716.7),
+        CGPoint(x: 622.2, y: 724.4), CGPoint(x: 533.3, y: 722.2), CGPoint(x: 444.4, y: 688.9), CGPoint(x: 355.6, y: 600),
+        CGPoint(x: 288.9, y: 466.7),
     ]
     static let neck: [CGPoint] = [
-        CGPoint(x: 257.8, y: 622.2), CGPoint(x: 263.3, y: 655.6), CGPoint(x: 280, y: 686.7), CGPoint(x: 322.2, y: 713.3),
-        CGPoint(x: 388.9, y: 724.4), CGPoint(x: 488.9, y: 727.8), CGPoint(x: 555.6, y: 720), CGPoint(x: 522.2, y: 666.7),
-        CGPoint(x: 466.7, y: 600), CGPoint(x: 438.9, y: 555.6), CGPoint(x: 366.7, y: 600),
+        CGPoint(x: 257.8, y: 622.2), CGPoint(x: 273.3, y: 655.6), CGPoint(x: 297.8, y: 682.2), CGPoint(x: 327.8, y: 708.9),
+        CGPoint(x: 388.9, y: 724.4), CGPoint(x: 488.9, y: 727.8), CGPoint(x: 555.6, y: 720), CGPoint(x: 527.8, y: 664.4),
+        CGPoint(x: 488.9, y: 608.9), CGPoint(x: 438.9, y: 555.6), CGPoint(x: 366.7, y: 600),
     ]
     static let head: [CGPoint] = [
         CGPoint(x: 151.1, y: 502.2), CGPoint(x: 164.4, y: 444.4), CGPoint(x: 197.8, y: 400), CGPoint(x: 230, y: 377.8),
-        CGPoint(x: 266.7, y: 364.4), CGPoint(x: 322.2, y: 361.1), CGPoint(x: 372.2, y: 372.2), CGPoint(x: 411.1, y: 397.8),
-        CGPoint(x: 435.6, y: 450), CGPoint(x: 443.3, y: 511.1), CGPoint(x: 435.6, y: 572.2), CGPoint(x: 400, y: 617.8),
+        CGPoint(x: 266.7, y: 364.4), CGPoint(x: 333.3, y: 363.3), CGPoint(x: 373.3, y: 376.7), CGPoint(x: 402.2, y: 400),
+        CGPoint(x: 423.3, y: 431.1), CGPoint(x: 435.6, y: 464.4), CGPoint(x: 441.1, y: 500), CGPoint(x: 443.3, y: 538.9),
+        CGPoint(x: 450, y: 568.9), CGPoint(x: 460, y: 591.1), CGPoint(x: 444.4, y: 613.3), CGPoint(x: 400, y: 630),
         CGPoint(x: 333.3, y: 648.9), CGPoint(x: 266.7, y: 644.4), CGPoint(x: 227.8, y: 624.4), CGPoint(x: 193.3, y: 600),
         CGPoint(x: 162.2, y: 555.6),
     ]
@@ -84,13 +101,14 @@ enum Palette {
     static let shadow = Color(hex: 0x2A3A33)
     static let contact = Color(hex: 0x1D2A24)
     static let opening = Color(hex: 0x0F5A4A)
-    /// Stage 1: one flat mid tone per part.
-    enum Flat {
-        static let midFoot = Color(hex: 0x1A564A)
-        static let backFoot = Color(hex: 0x258269)
-        static let shell = Color(hex: 0x8ADCB9)
-        static let neck = Color(hex: 0x319174)
-        static let head = Color(hex: 0x9DDFB5)
-        static let frontFoot = Color(hex: 0x83D8AD)
+    /// Sphere shading fitted to the master by fit.py: an elliptical radial gradient per part.
+    enum Shade {
+        static let midFoot = PartShade(c: CGPoint(x: 566.7, y: 724.4), r: CGSize(width: 53.1, height: 26.6), stops: [], glows: [])
+        static let backFootL = PartShade(c: CGPoint(x: 232.3, y: 701.8), r: CGSize(width: 147.7, height: 94.8), stops: [.init(color: Color(hex: 0x76C4A2), location: 0.32142857142857145), .init(color: Color(hex: 0x63B996), location: 0.39285714285714285), .init(color: Color(hex: 0x4EAB89), location: 0.4642857142857143), .init(color: Color(hex: 0x3E9E7E), location: 0.5357142857142857), .init(color: Color(hex: 0x329174), location: 0.6071428571428571), .init(color: Color(hex: 0x29866C), location: 0.6785714285714286), .init(color: Color(hex: 0x217963), location: 0.75), .init(color: Color(hex: 0x1D6F5C), location: 0.8214285714285714), .init(color: Color(hex: 0x1C6958), location: 0.8928571428571429), .init(color: Color(hex: 0x1F6656), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 254.4, y: 747.8), r: CGSize(width: 55.6, height: 55.6), color: Color(hex: 0xC0EED8), opacity: 0.15)])
+        static let backFootR = PartShade(c: CGPoint(x: 636, y: 717.3), r: CGSize(width: 175.3, height: 112.1), stops: [.init(color: Color(hex: 0x1C6253), location: 0.4642857142857143), .init(color: Color(hex: 0x1B6656), location: 0.5357142857142857), .init(color: Color(hex: 0x1E705E), location: 0.6071428571428571), .init(color: Color(hex: 0x237E67), location: 0.6785714285714286), .init(color: Color(hex: 0x2E8F74), location: 0.75), .init(color: Color(hex: 0x3C9E81), location: 0.8214285714285714), .init(color: Color(hex: 0x56B392), location: 0.8928571428571429), .init(color: Color(hex: 0x77C7A5), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 764.4, y: 751.1), r: CGSize(width: 55.6, height: 27.8), color: Color(hex: 0x156B5B), opacity: 0.488)])
+        static let shell = PartShade(c: CGPoint(x: 562.2, y: 17.8), r: CGSize(width: 826.8, height: 710.3), stops: [.init(color: Color(hex: 0xC2F8D8), location: 0.32142857142857145), .init(color: Color(hex: 0xB7F4D1), location: 0.39285714285714285), .init(color: Color(hex: 0xA7EDC7), location: 0.4642857142857143), .init(color: Color(hex: 0x94E4BD), location: 0.5357142857142857), .init(color: Color(hex: 0x82DAB5), location: 0.6071428571428571), .init(color: Color(hex: 0x61C4A2), location: 0.6785714285714286), .init(color: Color(hex: 0x4CB898), location: 0.75), .init(color: Color(hex: 0x40B192), location: 0.8214285714285714), .init(color: Color(hex: 0x2B9F85), location: 0.8928571428571429), .init(color: Color(hex: 0x218B75), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 854.4, y: 377.8), r: CGSize(width: 200, height: 360), color: Color(hex: 0xA7F5CF), opacity: 0.676), Glow(c: CGPoint(x: 401.1, y: 617.8), r: CGSize(width: 133.3, height: 240), color: Color(hex: 0x007862), opacity: 0.79), Glow(c: CGPoint(x: 587.8, y: 724.4), r: CGSize(width: 133.3, height: 133.3), color: Color(hex: 0x006F60), opacity: 0.603), Glow(c: CGPoint(x: 641.1, y: 484.4), r: CGSize(width: 133.3, height: 133.3), color: Color(hex: 0x87E0B9), opacity: 0.719)])
+        static let neck = PartShade(c: CGPoint(x: 385.7, y: 490.9), r: CGSize(width: 406.7, height: 230.7), stops: [.init(color: Color(hex: 0x2A987E), location: 0.4642857142857143), .init(color: Color(hex: 0x56BA99), location: 0.5357142857142857), .init(color: Color(hex: 0x4FB392), location: 0.6071428571428571), .init(color: Color(hex: 0x3BA182), location: 0.6785714285714286), .init(color: Color(hex: 0x319579), location: 0.75), .init(color: Color(hex: 0x2A8D73), location: 0.8214285714285714), .init(color: Color(hex: 0x26826B), location: 0.8928571428571429), .init(color: Color(hex: 0x217560), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 364.4, y: 657.8), r: CGSize(width: 88.9, height: 44.4), color: Color(hex: 0x339072), opacity: 0.862), Glow(c: CGPoint(x: 257.8, y: 737.8), r: CGSize(width: 88.9, height: 88.9), color: Color(hex: 0xB6FFE1), opacity: 0.389), Glow(c: CGPoint(x: 457.8, y: 611.1), r: CGSize(width: 40, height: 31.1), color: Color(hex: 0x70C8A4), opacity: 0.85)])
+        static let head = PartShade(c: CGPoint(x: 305.6, y: 236.3), r: CGSize(width: 442.4, height: 411.9), stops: [.init(color: Color(hex: 0xCEF9DA), location: 0.32142857142857145), .init(color: Color(hex: 0xC4F5D2), location: 0.39285714285714285), .init(color: Color(hex: 0xBAEFC9), location: 0.4642857142857143), .init(color: Color(hex: 0xAFE9C1), location: 0.5357142857142857), .init(color: Color(hex: 0xA5E3BA), location: 0.6071428571428571), .init(color: Color(hex: 0x9BDDB4), location: 0.6785714285714286), .init(color: Color(hex: 0x88D2A8), location: 0.75), .init(color: Color(hex: 0x6FC39A), location: 0.8214285714285714), .init(color: Color(hex: 0x59B38D), location: 0.8928571428571429), .init(color: Color(hex: 0x46A381), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 454.4, y: 581.1), r: CGSize(width: 55.6, height: 100), color: Color(hex: 0x85D8B5), opacity: 0.792), Glow(c: CGPoint(x: 347.8, y: 661.1), r: CGSize(width: 133.3, height: 133.3), color: Color(hex: 0x047459), opacity: 0.287), Glow(c: CGPoint(x: 161.1, y: 634.4), r: CGSize(width: 88.9, height: 160), color: Color(hex: 0xBCE5BD), opacity: 0.61)])
+        static let frontFoot = PartShade(c: CGPoint(x: 508.3, y: 720.2), r: CGSize(width: 72, height: 56.9), stops: [.init(color: Color(hex: 0x84D8AF), location: 0.03571428571428571), .init(color: Color(hex: 0x83D8AF), location: 0.10714285714285714), .init(color: Color(hex: 0x81D7AE), location: 0.17857142857142858), .init(color: Color(hex: 0x7DD5AC), location: 0.25), .init(color: Color(hex: 0x7BD3AA), location: 0.32142857142857145), .init(color: Color(hex: 0x78D1A9), location: 0.39285714285714285), .init(color: Color(hex: 0x74CDA6), location: 0.4642857142857143), .init(color: Color(hex: 0x6FCAA4), location: 0.5357142857142857), .init(color: Color(hex: 0x67C49F), location: 0.6071428571428571), .init(color: Color(hex: 0x5FBE9A), location: 0.6785714285714286), .init(color: Color(hex: 0x57B795), location: 0.75), .init(color: Color(hex: 0x46A98A), location: 0.8214285714285714), .init(color: Color(hex: 0x3A9B7F), location: 0.8928571428571429), .init(color: Color(hex: 0x399A7E), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 554.4, y: 734.4), r: CGSize(width: 33.3, height: 33.3), color: Color(hex: 0xA4EBC1), opacity: 0.569)])
     }
 }
