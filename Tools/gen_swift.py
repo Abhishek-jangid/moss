@@ -15,6 +15,8 @@ out = ['// Generated from the measurements of moss-master.png (900 px), converte
 for k, v in geom.SHAPES.items():
     if v[0] == 'oval':
         out.append(f'    static let {k} = Oval(c: {pt(v[1])}, r: {sz(v[2])})')
+    elif v[0] == 'ball':
+        out.append(f'    static let {k} = Oval(c: {pt(v[1])}, r: {sz(v[2])}, exponent: {v[3]})')
     else:
         out.append(f'    static let {k}: [CGPoint] = [')
         pts = v[1]
@@ -27,14 +29,20 @@ for k, v in geom.POINTS.items():
 out.append('    static let designRect = CGRect(origin: designOrigin, size: CGSize(width: designSize.x, height: designSize.y))')
 for k, v in geom.SCALARS.items():
     out.append(f'    static let {k}: CGFloat = {n(v)}')
+hs = geom.HEAD_SHADOW
+out.append(f"    static let headShadow = (color: {col(hs['color'])}, depth: CGFloat({n(hs['depth'])}), opacity: {hs['opacity']}, fadeFrom: {pt(hs['fade'][0])}, fadeTo: {pt(hs['fade'][1])})")
+out.append(f"    static let grainSize = {geom.GRAIN['size']}")
+out.append(f"    static let grainOpacity: Double = {geom.GRAIN['opacity']}")
 out += ['}', '', '/// Colours sampled from the master, named by role.', 'enum Palette {']
 for k, v in geom.COLORS.items():
     out.append(f'    static let {k} = {col(v)}')
 out.append('    /// Sphere shading fitted to the master by fit.py: an elliptical radial gradient per part.')
 out.append('    enum Shade {')
 for k, v in shading_fit.FIT.items():
-    if k == 'plate': continue
+    if k in ('plate', 'floor'): continue
     out.append(f"        static let {k} = PartShade(c: {pt(v['c'])}, r: {sz(v['r'])}, stops: {stops(v['stops'])}, glows: [{', '.join(glow(g) for g in v['glows'] + geom.GLOWS.get(k, []))}])")
+out.append(f"        /// The floor shadow and contact shadows, fitted to the master's paper below Moss.")
+out.append(f"        static let floor: [Glow] = [{', '.join(glow(g) for g in shading_fit.FIT['floor']['glows'])}]")
 pc = shading_fit.FIT['plate'][0][0]
 out.append(f'        /// The plates: one light overlay, each plate evenly, at the opacity its edge step in the')
 out.append(f'        /// master gives (scute1…4).')

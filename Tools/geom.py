@@ -4,16 +4,15 @@
 
 SHAPES = dict(
     shadow=('oval', (480, 690), (320, 28)),
-    # Feet: soft rounded boxes, flatter at the bottom than ellipses. Outlines from the master's
-    # edges (outline rows and columns); their tops are hidden behind the shell.
-    midFoot=('oval', (546, 652), (32, 16)),
-    backFootL=('smooth', [(295, 610), (330, 614), (347, 630), (350, 652), (342, 665), (325, 675),
-                          (295, 679), (265, 676), (250, 667), (243, 650), (246, 628), (262, 614)]),
-    backFootR=('smooth', [(681, 611), (715, 615), (732, 628), (735, 645), (731, 662), (720, 673),
-                          (690, 680), (660, 678), (640, 671), (629, 658), (628, 640), (645, 617)]),
-    frontFoot=('smooth', [(457, 607), (492, 613), (511, 630), (517, 654), (512, 680), (503, 691),
-                          (478, 700), (436, 700), (409, 691), (401, 680), (398, 654), (404, 630),
-                          (423, 613)]),
+    # Feet: round balls, domed on top and a little fuller near the floor than ellipses: the bottom
+    # half is a superellipse ('ball', exponent 2.6). Widths measured row by row in the master (front
+    # foot 110/95/48 px at y 680/690/700; 2.6 gives 108/90/38; 3 matched better but looked boxy).
+    # Not traced from dark pixels: that picks up the contact shadow and
+    # makes them flat-bottomed. Their tops are hidden.
+    midFoot=('oval', (546, 652), (30, 15)),
+    backFootL=('ball', (295, 644), (52, 35), 2.6),
+    backFootR=('ball', (680, 646), (54, 34), 2.6),
+    frontFoot=('ball', (457, 654), (59, 47), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and
     # set 2 px inside on the upper left, where sparser points made the curve bulge past the edge; its base is the dark band
     # down to y 650 between the feet. The left part runs behind the head and neck.
@@ -27,11 +26,12 @@ SHAPES = dict(
     neck=('smooth', [(232, 560), (246, 590), (268, 614), (295, 638), (350, 652), (440, 655),
                      (500, 648), (475, 598), (440, 548), (395, 500), (330, 540)]),
     # Head: left and top edges from the outline; right edge where the master drops into the
-    # shell's shadow (a sharp step, measured per row), out to x 414 at y 532.
+    # shell's shadow (a sharp step, measured per row), out to x 424 at y 535; below that it carries
+    # on over the lit roll into the shell as one S-curve (a separate lit neck reads as an extra part).
     head=('smooth', [(136, 452), (148, 400), (178, 360), (207, 340), (240, 328), (300, 327),
                      (336, 339), (362, 360), (381, 388), (392, 418), (397, 450), (399, 485),
-                     (405, 512), (414, 532), (400, 552), (360, 567), (300, 584), (240, 580),
-                     (205, 562), (174, 540), (146, 500)]),
+                     (405, 509), (415, 526), (427, 544), (431, 563), (420, 580), (385, 586),
+                     (340, 582), (300, 584), (240, 580), (205, 562), (174, 540), (146, 500)]),
     # Plates: measured by Tools/plates.py (ray every 15 degrees from each plate's centre, edge where
     # luminance drops most), radii smoothed [1,2,1]. Plate 1's lower left is behind the head, so those points are a guess.
     scute1=('smooth', [(496, 333), (495, 355), (485, 374), (472, 390), (456, 405), (436, 415), (414, 416),
@@ -83,7 +83,20 @@ COLORS = dict(
 
 # Soft lights and shades on top of the fitted sphere shading, clipped to the part:
 # (centre, radii, hex, opacity) in master px. Placed from fit residuals and the panel check.
-GLOWS = dict(
-    # The neck roll under the head's lower right catches light (#6dc4a2 at (410, 545)).
-    neck=[((412, 550), (36, 28), '70c8a4', 0.85)],
-)
+GLOWS = dict()
+
+# Plate opacity gains, calibrated in the Simulator panel with `panel.py <shot> plates` until each
+# plate's edge step in the code matches the image's (fit.py's opacity alone came out 44-92%).
+# fit.py applies them before fitting the shell's glows, so the glows account for them.
+PLATE_GAIN = [1.84, 1.16, 1.18, 1.25]
+
+# Grain: the master's fine matte texture (high-pass std 0.6-1.8 levels). A 128 px noise tile made in
+# code (seeded, no image asset), one master pixel per noise pixel, overlay-blended into every part.
+# Opacity calibrated in the panel with `panel.py <shot> grain` against the image.
+GRAIN = dict(size=128, opacity=0.065)
+
+# The head's soft contact shadow on the shell, along its right side only: master profiles at y 360,
+# 420 and 480 are 10-19 levels darker right at the head's edge, back to the shell by ~30-40 px.
+# Drawn as stacked strokes of the head's outline, clipped to the shell, faded out toward the head's
+# top left from `fade` (clear at the first point, full at the second): a clip box left a hard edge.
+HEAD_SHADOW = dict(color='0e6a55', depth=36, opacity=0.24, fade=((330, 320), (385, 385)))

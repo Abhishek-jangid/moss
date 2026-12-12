@@ -13,11 +13,11 @@ import geom
 MASTER = 'Moss/Assets.xcassets/MossMaster.imageset/moss-master.png'
 STEP = 3          # sample every 3 master px
 BINS = 14
-GLOWS = dict(shell=4, head=3, neck=2, frontFoot=1, backFootL=1, backFootR=1)   # glows fitted per part
+GLOWS = dict(shell=4, head=3, neck=2, frontFoot=2, backFootL=1, backFootR=1, midFoot=1)   # glows fitted per part
 
-def load():
+def load(path=MASTER):
     bmp = os.path.join(tempfile.mkdtemp(), 'm.bmp')
-    subprocess.run(['sips', '-s', 'format', 'bmp', MASTER, '--out', bmp], check=True, capture_output=True)
+    subprocess.run(['sips', '-s', 'format', 'bmp', path, '--out', bmp], check=True, capture_output=True)
     b = open(bmp, 'rb').read()
     off, = struct.unpack_from('<I', b, 10)
     w, h = struct.unpack_from('<ii', b, 18)
@@ -42,11 +42,19 @@ def smooth(pts, n=16):
     return out
 
 def outline(name):
+    import math
     kind, *a = geom.SHAPES[name]
     if kind == 'oval':
-        import math
         (cx, cy), (rx, ry) = a
         return [(cx + rx * math.cos(2 * math.pi * i / 96), cy + ry * math.sin(2 * math.pi * i / 96)) for i in range(96)]
+    if kind == 'ball':
+        (cx, cy), (rx, ry), e = a
+        def sp(v, k): return math.copysign(abs(v) ** (2 / k), v)
+        out = []
+        for i in range(96):
+            a = 2 * math.pi * i / 96; k = e if math.sin(a) > 0 else 2     # superellipse below, ellipse above
+            out.append((cx + rx * sp(math.cos(a), k), cy + ry * sp(math.sin(a), k)))
+        return out
     if kind == 'smooth': return smooth(a[0])
     return list(a[0])
 
@@ -90,7 +98,9 @@ def fit(name, pts, px):
                 best = (err, cx, cy, dmax, bins)
     err, cx, cy, dmax, bins = best
     stops = [((k + 0.5) / BINS, '%02x%02x%02x' % tuple(round(b[i] / b[0]) for i in (1, 2, 3)))
-             for k, b in enumerate(bins) if b[0] >= 3]
+             for k, b in enumerate(bins) if b[0] >= 1]
+    if len(stops) == 1: stops = [(0.0, stops[0][1]), (1.0, stops[0][1])]   # an empty gradient draws nothing
+    assert len(stops) >= 2, name
     rms = (err / len(pts) / 3) ** 0.5
     res = dict(c=(round(cx, 1), round(cy, 1)), r=(round(hw * dmax, 1), round(hh * dmax, 1)), stops=stops, glows=[])
     return res, rms
@@ -150,7 +160,7 @@ def solve4(A, b):
                 M[r] = [M[r][k] - f * M[i][k] for k in range(n + 1)]
     return [M[i][n] / M[i][i] for i in range(n)]
 
-def add_glows(res, pts, px, count, overlay=None):
+def add_glows(res, pts, px, count, overlay=None, radii=(30, 50, 80, 120, 180), aspects=(0.5, 1.0, 1.8), grid=24):
     """Greedy soft glows on the residual: colour and opacity by least squares per candidate."""
     T = [px(x, y) for x, y in pts]
     B = [gradient_at(res, x, y) for x, y in pts]
@@ -160,10 +170,10 @@ def add_glows(res, pts, px, count, overlay=None):
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     for _ in range(count):
         best = None
-        for cx in range(int(min(xs)) - 20, int(max(xs)) + 21, 24):
-            for cy in range(int(min(ys)) - 20, int(max(ys)) + 21, 24):
-                for rx in (30, 50, 80, 120, 180):
-                    for asp in (0.5, 1.0, 1.8):
+        for cx in range(int(min(xs)) - 20, int(max(xs)) + 21, grid):
+            for cy in range(int(min(ys)) - 20, int(max(ys)) + 21, grid):
+                for rx in radii:
+                    for asp in aspects:
                         ry = rx * asp
                         A = [[0.0] * 4 for _ in range(4)]; bb = [0.0] * 4; idx = []
                         for i, (x, y) in enumerate(pts):
@@ -217,9 +227,11 @@ def main():
         later[k] = set(acc); acc |= own[k]
     out = {}
     for k in order:
-        # Keep off the silhouette too: edge pixels are blended with the paper.
+        # Keep off the silhouette too: edge pixels are blended with the paper. The feet keep a smaller
+        # margin: their dark bottoms, right at the floor, are what makes them read as balls.
+        e = 2 if 'Foot' in k else 5
         vis = [p for p in own[k] - later[k]
-               if all(is_moss(min(W - 1, p[0] + dx), min(H - 1, p[1] + dy)) for dx in (-5, 0, 5) for dy in (-5, 0, 5))]
+               if all(is_moss(min(W - 1, p[0] + dx), min(H - 1, p[1] + dy)) for dx in (-e, 0, e) for dy in (-e, 0, e))]
         # Leave a 2-sample margin from in-front parts so anti-aliased edges don't bias the fit.
         vis = [p for p in vis if not any((p[0] + dx, p[1] + dy) in later[k] for dx in (-6, 0, 6) for dy in (-6, 0, 6))]
         if k == 'shell': vis = [p for p in vis if p not in plates]
@@ -230,7 +242,7 @@ def main():
         if k == 'shell':
             # Plates first against the bare gradient; glows are then fitted over gaps *and* plates with
             # the plates in the model, so the glows can't soak up the plates' light; then plates again.
-            ops = [plate_step(geom.SHAPES[s_][1], px, is_moss)[1] for s_ in SCUTES]
+            ops = [plate_step(geom.SHAPES[s_][1], px, is_moss)[1] * g for s_, g in zip(SCUTES, geom.PLATE_GAIN)]
             col = PLATE_COLOR
             owner = {p: ops[i] for i, s_ in enumerate(SCUTES) for p in m[s_]}
             vis = vis + [p for p in plates if p not in later[k] and is_moss(*p) and all(
@@ -242,8 +254,16 @@ def main():
     out['plate'] = []
     for k in SCUTES:
         h, op, n, step = plate_step(geom.SHAPES[k][1], px, is_moss)
-        out['plate'].append((h, op))
-        print(f'{k:10s} edge step {step:+.1f} L over {n} edge points -> overlay #{h} at {op}')
+        g = geom.PLATE_GAIN[SCUTES.index(k)]
+        out['plate'].append((h, round(op * g, 3)))
+        print(f'{k:10s} edge step {step:+.1f} L over {n} edge points -> overlay #{h} at {op} x gain {g}')
+    # The floor: soft glows on the master's paper below Moss, over plain paper (a flat gradient).
+    floor = [(x, y) for y in range(630, 735, STEP) for x in range(150, 800, STEP)
+             if not is_moss(x, y) and all(not is_moss(x + dx, y + dy) for dx in (-4, 0, 4) for dy in (-4, 0, 4))]
+    paper = dict(c=(0, 0), r=(1, 1), stops=[(0.0, geom.COLORS['background']), (1.0, geom.COLORS['background'])], glows=[])
+    frms = add_glows(paper, floor, px, 6, radii=(15, 40, 80, 160, 260, 340), aspects=(0.12, 0.2, 0.35, 0.6), grid=20)
+    out['floor'] = paper
+    print(f'floor      {len(floor):5d} px  rms -> {frms:.1f} with {len(paper["glows"])} glows')
     with open('Tools/shading_fit.py', 'w') as f:
         f.write('# Generated by fit.py from the master and geom.py. Do not edit; refit instead.\n')
         f.write('FIT = ' + repr(out) + '\n')

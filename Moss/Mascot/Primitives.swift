@@ -1,13 +1,24 @@
 import SwiftUI
 
-/// A measured ellipse on the design grid: centre and radii.
+/// A measured ellipse on the design grid: centre and radii. An exponent above 2 makes its bottom
+/// half a superellipse, fuller near the floor (the feet); the top stays a dome.
 struct Oval {
     let c: CGPoint
     let r: CGSize
+    var exponent: CGFloat = 2
     var rect: CGRect { CGRect(x: c.x - r.width, y: c.y - r.height, width: r.width * 2, height: r.height * 2) }
     var top: CGFloat { c.y - r.height }
     var bottom: CGFloat { c.y + r.height }
-    var path: Path { Path(ellipseIn: rect) }
+    var path: Path {
+        guard exponent != 2 else { return Path(ellipseIn: rect) }
+        let pts = (0..<72).map { i -> CGPoint in
+            let a = Double(i) / 72 * 2 * .pi
+            let k = sin(a) > 0 ? Double(exponent) : 2
+            func sp(_ v: Double) -> CGFloat { CGFloat(copysign(pow(abs(v), 2 / k), v)) }
+            return CGPoint(x: c.x + r.width * sp(cos(a)), y: c.y + r.height * sp(sin(a)))
+        }
+        return Path.smooth(pts)
+    }
 }
 
 /// A soft elliptical light or shade, clipped to the part it belongs to.

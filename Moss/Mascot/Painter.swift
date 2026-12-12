@@ -13,11 +13,11 @@ enum Painter {
         groundShadow(c)
 
         shaded(c, Geometry.midFoot.path, Palette.Shade.midFoot)
-        shaded(c, Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
-        shaded(c, Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
+        shaded(c, Geometry.backFootL.path, Palette.Shade.backFootL)
+        shaded(c, Geometry.backFootR.path, Palette.Shade.backFootR)
         shell(c)
         headLayer(c, f)
-        shaded(c, Path.smooth(Geometry.frontFoot), Palette.Shade.frontFoot)
+        shaded(c, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
     /// Neck and head, masked once by the shell's front rim, so the head can later slide
@@ -40,6 +40,7 @@ enum Painter {
         shaded(c, shell, Palette.Shade.shell)
         var inShell = c
         inShell.clip(to: shell)
+        headShadow(inShell)
         // Two fills per plate, the second inset by plateSoftness: a soft edge about as wide as the
         // master's (3 px), still definite.
         let colour = Palette.Shade.plateColor
@@ -55,6 +56,25 @@ enum Painter {
                 inShell.fill(Path.smooth(outline),
                              with: .color(colour.opacity(opacity / 2)))
             }
+        }
+    }
+
+    /// A wide soft shadow where the head meets the shell (never a colour step): stacked strokes of
+    /// the head's outline, so the shell darkens toward the head's right edge. The head covers the
+    /// inner half of every stroke.
+    static func headShadow(_ c: GraphicsContext) {
+        let hs = Geometry.headShadow
+        c.drawLayer { s in
+            let head = Path.smooth(Geometry.head)
+            let steps = 8
+            for i in 1...steps {
+                let width = hs.depth * 2 * CGFloat(i) / CGFloat(steps)
+                s.stroke(head, with: .color(hs.color.opacity(hs.opacity / Double(steps))), lineWidth: width)
+            }
+            // Only along the right side: fade out toward the head's top left, softly.
+            s.blendMode = .destinationIn
+            s.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
+                   with: .linearGradient(Gradient(colors: [.clear, .black]), startPoint: hs.fadeFrom, endPoint: hs.fadeTo))
         }
     }
 
@@ -147,8 +167,9 @@ enum Painter {
         return Double(t * t * (3 - 2 * t))
     }
 
+    /// The floor shadow and contact shadows under the feet, fitted to the master.
     static func groundShadow(_ c: GraphicsContext) {
-        glow(c, Glow(c: Geometry.shadow.c, r: Geometry.shadow.r, color: Palette.shadow, opacity: 0.3))
+        for g in Palette.Shade.floor { glow(c, g) }
     }
 
     /// Fills a part with its fitted radial gradient, then its glows, all clipped to the part.
@@ -162,7 +183,32 @@ enum Painter {
         g.fill(Path(CGRect(x: -4, y: -4, width: 8, height: 8)),
                with: .radialGradient(Gradient(stops: shade.stops), center: .zero, startRadius: 0, endRadius: 1))
         for glow in shade.glows { Self.glow(p, glow) }
+        grain(p)
     }
+
+    /// The master's matte grain: a seeded noise tile, one master pixel per noise pixel, overlaid.
+    static func grain(_ c: GraphicsContext) {
+        var g = c
+        g.blendMode = .overlay
+        g.opacity = Geometry.grainOpacity
+        g.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
+               with: .tiledImage(grainTile, origin: .zero, sourceRect: CGRect(x: 0, y: 0, width: 1, height: 1),
+                                 scale: 1000 / 900))
+    }
+
+    /// Mid-grey noise, roughly Gaussian (sum of four uniforms), from a fixed seed so every
+    /// render is the same. Made once.
+    static let grainTile: Image = {
+        let n = Geometry.grainSize
+        var seed: UInt32 = 0x9E3779B9
+        func next() -> Int { seed = seed &* 1664525 &+ 1013904223; return Int(seed >> 24) }
+        let bytes = (0..<(n * n)).map { _ in UInt8(clamping: (next() + next() + next() + next()) / 4 * 2 - 128 + 0) }
+        let cg = CGImage(width: n, height: n, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: n,
+                         space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: 0),
+                         provider: CGDataProvider(data: Data(bytes) as CFData)!, decode: nil,
+                         shouldInterpolate: true, intent: .defaultIntent)!
+        return Image(decorative: cg, scale: 1)
+    }()
 
     /// A soft elliptical light or shade: a radial gradient from the colour to clear.
     static func glow(_ c: GraphicsContext, _ g: Glow) {
