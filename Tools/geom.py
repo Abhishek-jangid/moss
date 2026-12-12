@@ -15,7 +15,14 @@ SHAPES = dict(
     # the front foot.
     midFoot=('smooth', [(505, 640), (545, 637), (570, 640), (579, 645), (581, 652), (577, 660),
                         (569, 666), (556, 670), (535, 670.5), (515, 670), (505, 662)]),
-    backFootL=('ball', (295, 644), (52, 35), 2.6),
+    # Leg 1 (back left), matched to the master row by row: a tall round top (left edge x 258 at y 612,
+    # 247 at 628, 243 at 644-652: an ellipse 52 x 50 about (295, 648)) on a flatter base (superellipse
+    # 52 x 32, exponent 2.6: x 254-336 at y 672, bottom y 680; lower corners then
+    # tucked 2-3 px in to the panel check). Most of the top is behind the shell.
+    backFootL=('smooth', [(347, 648), (344, 659), (339, 666), (332, 672), (326, 677), (313, 679),
+                          (295, 680), (279, 679), (266, 677), (257, 673), (250, 667), (245, 659),
+                          (243, 648), (245, 635), (250, 623), (258, 613), (269, 605), (282, 600),
+                          (295, 598), (308, 600), (321, 605), (332, 613), (340, 623), (345, 635)]),
     backFootR=('ball', (680, 646), (54, 34), 2.6),
     frontFoot=('ball', (457, 654), (59, 47), 2.6),
     # Shell: the dome's outline, measured every 20-40 px along the master's top and right edges and

@@ -10,7 +10,14 @@ enum Geometry {
         CGPoint(x: 645.6, y: 724.4), CGPoint(x: 641.1, y: 733.3), CGPoint(x: 632.2, y: 740), CGPoint(x: 617.8, y: 744.4),
         CGPoint(x: 594.4, y: 745), CGPoint(x: 572.2, y: 744.4), CGPoint(x: 561.1, y: 735.6),
     ]
-    static let backFootL = Oval(c: CGPoint(x: 327.8, y: 715.6), r: CGSize(width: 57.8, height: 38.9), exponent: 2.6)
+    static let backFootL: [CGPoint] = [
+        CGPoint(x: 385.6, y: 720), CGPoint(x: 382.2, y: 732.2), CGPoint(x: 376.7, y: 740), CGPoint(x: 368.9, y: 746.7),
+        CGPoint(x: 362.2, y: 752.2), CGPoint(x: 347.8, y: 754.4), CGPoint(x: 327.8, y: 755.6), CGPoint(x: 310, y: 754.4),
+        CGPoint(x: 295.6, y: 752.2), CGPoint(x: 285.6, y: 747.8), CGPoint(x: 277.8, y: 741.1), CGPoint(x: 272.2, y: 732.2),
+        CGPoint(x: 270, y: 720), CGPoint(x: 272.2, y: 705.6), CGPoint(x: 277.8, y: 692.2), CGPoint(x: 286.7, y: 681.1),
+        CGPoint(x: 298.9, y: 672.2), CGPoint(x: 313.3, y: 666.7), CGPoint(x: 327.8, y: 664.4), CGPoint(x: 342.2, y: 666.7),
+        CGPoint(x: 356.7, y: 672.2), CGPoint(x: 368.9, y: 681.1), CGPoint(x: 377.8, y: 692.2), CGPoint(x: 383.3, y: 705.6),
+    ]
     static let backFootR = Oval(c: CGPoint(x: 755.6, y: 717.8), r: CGSize(width: 60, height: 37.8), exponent: 2.6)
     static let frontFoot = Oval(c: CGPoint(x: 507.8, y: 726.7), r: CGSize(width: 65.6, height: 52.2), exponent: 2.6)
     static let shell: [CGPoint] = [
