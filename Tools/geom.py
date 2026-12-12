@@ -75,9 +75,9 @@ SHAPES = dict(
     # so the head can slide into the shell without a seam.
     rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (355, 320), (402, 390), (416, 470), (424, 520),
                       (470, 545), (480, 600), (490, 1100), (-200, 1100)]),
-    # The opening at the front of the shell the head pulls into. Covered by the head at rest (checked
-    # on 72 points of its edge); inside the shell's outline, with a lip about 10 units wide at the left.
-    shellOpening=('oval', (300, 470), (72, 100)),
+    # Tuck style B: the leaned shell grows over the head inside this oval (scaled by tuck from its
+    # centre). Its lower left arc is the shell's lip: at tuck 1 it passes just above the left eye.
+    hunkerLip=('oval', (520, 250), (330, 351)),
     eyeL=('oval', (196, 450), (18.5, 31.5)),   # measured: dark blob boxes, see measure.swift dark
     eyeR=('oval', (318.5, 431), (18, 31)),
     glintL=('oval', (201, 432.5), (6, 6.5)),
@@ -94,8 +94,11 @@ POINTS = dict(
     smileA=(244, 480), smileB=(277.5, 475), smileC1=(252, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor
-    tuckShift=(4, -48),       # tucked, the head also shrinks to 45% about headPivot: it sits inside the
-                              # opening (x 246-403 with the neck, y 391-560), face centre at (302, 465)
+    # Tucked (tuck 1), per style: how far the head moves; it also shrinks (Painter.headTransform).
+    tuckNeck=(15, 0),         # A: back along the neck, to 60% about headPivot; stays in front of the shell
+    tuckHunker=(40, 10),      # B: back a little, to 80%, under the leaning shell
+    lean=(734, 680),          # B: the shell leans forward about its back-right foot
+    leanShift=(-20, 8),       # B: and moves forward and down
     faceCentre=(258, 455),    # eyes look relative to here
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
@@ -105,7 +108,7 @@ SCALARS = dict(plateSoftness=2.5, plateCorner=14, smileWidth=10.5, faceLookX=10,
 # Sampled colours, named by role.
 COLORS = dict(
     background='f5f3ef', eye='242423', eyeTop='323131', eyeBottom='1b1b1b', glint='ffffff', blush='ff9fb0',
-    shadow='2a3a33', contact='1d2a24', opening='0f5a4a',
+    shadow='2a3a33', contact='1d2a24', blendShell='2d9f84',
 )
 
 # Soft lights and shades on top of the fitted sphere shading, clipped to the part:

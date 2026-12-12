@@ -9,6 +9,7 @@ struct CompareView: View {
     @State private var rig = MossRig()
     @State private var expression: Expression = .idle
     @State private var cycling = false
+    @State private var tuckStyle: TuckStyle = .neck
 
     var body: some View {
         ScrollView {
@@ -70,6 +71,13 @@ struct CompareView: View {
                     .fixedSize()
                     .onChange(of: cycling) { _, on in rig.cyclesExpressions = on }
             }
+            Picker("Tuck style", selection: $tuckStyle) {
+                Text("A  Neck").tag(TuckStyle.neck)
+                Text("B  Hunker").tag(TuckStyle.hunker)
+                Text("C  Blend").tag(TuckStyle.blend)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: tuckStyle) { _, s in rig.tuckStyle = s }
         }
     }
 

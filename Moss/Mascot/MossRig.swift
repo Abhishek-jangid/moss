@@ -16,6 +16,8 @@ final class MossRig {
     /// Gate check for step 4: switch through every expression on the rig's own clock.
     var cyclesExpressions = false { didSet { cycleClock = 0 } }
 
+    var tuckStyle: TuckStyle = .neck
+
     /// Reduce Motion keeps expressions and blinks, and drops breath, hops and squash kicks.
     var reduceMotion = false
 
@@ -246,6 +248,7 @@ final class MossRig {
         f.headY = value(.headY)
         f.tilt = value(.tilt)
         f.tuck = min(max(value(.tuck), 0), 1.05)
+        f.tuckStyle = tuckStyle
         f.squash = reduceMotion ? 0 : value(.squash)
         f.lift = reduceMotion ? 0 : lift
         f.breath = reduceMotion ? 0 : CGFloat(sin(breathPhase))

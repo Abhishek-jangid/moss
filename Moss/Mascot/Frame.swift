@@ -16,7 +16,8 @@ struct Frame: Sendable, Equatable {
     var headX: CGFloat = 0
     var headY: CGFloat = 0
     var tilt: CGFloat = 0
-    var tuck: CGFloat = 0         // 0 out, 1 hidden in the shell
+    var tuck: CGFloat = 0         // 0 out, 1 tucked in
+    var tuckStyle: TuckStyle = .neck
     var squash: CGFloat = 0       // >0 squashed, <0 stretched, anchored at the floor
     var lift: CGFloat = 0         // hop height
     var breath: CGFloat = 0       // -1…1
@@ -29,4 +30,11 @@ struct Frame: Sendable, Equatable {
         edit(&f)
         return f
     }
+}
+
+/// How the head goes into the body when Moss tucks. The person is choosing between the three.
+enum TuckStyle: String, CaseIterable, Sendable {
+    case neck     // A: the head pulls back along the neck and shrinks, staying in front of the shell
+    case hunker   // B: the shell leans forward and down over the head
+    case blend    // C: the head shrinks into the neck's base and melts into the shell's colour
 }

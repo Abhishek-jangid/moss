@@ -36,10 +36,13 @@ enum Painter {
         body.translateBy(x: g.x, y: g.y)
         body.scaleBy(x: 1 - 0.004 * b, y: 1 + 0.012 * b)
         body.translateBy(x: -g.x, y: -g.y)
-        shell(body, tuck: f.tuck)
+        var leaned = body
+        leaned.concatenate(lean(f))
+        shell(leaned, tuck: f.tuck)
         var head = body
         head.translateBy(x: 0, y: -2.5 * b)
         headLayer(head, f)
+        if f.tuckStyle == .hunker { hunkerLip(body, f) }
         shaded(fig, Geometry.frontFoot.path, Palette.Shade.frontFoot)
     }
 
@@ -47,70 +50,68 @@ enum Painter {
     /// shell without a seam: the mask stays put while the head moves (pose, tilt, tuck) inside it.
     /// Right of neckFadeFrom the neck fades out into the shell's base.
     ///
-    /// Tucking, it pulls into the shell's front opening like a real tortoise, smaller as it goes
-    /// deeper. Nothing fades: the part of the head still in front of the shell (`front`, the head
-    /// shrunk toward the face as it goes in) shows whole; the rest shows only through the opening,
-    /// darker inside. So the shell closes over the head from its edges toward the face.
+    /// Tucking never cuts a hole or slot in the shell: the head moves into the body by one of three
+    /// styles (TuckStyle), all drawn from the same tuck value.
     static func headLayer(_ c: GraphicsContext, _ f: Frame) {
-        let rim = Path.polygon(Geometry.rimMask)
-        guard f.tuck > 0.001 else { head(c, f, mask: rim); return }   // at rest: one layer, no seam
-        let hole = Geometry.shellOpening.path
-        let front = inFront(f)
-        let behind = Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(front)
-        cavity(c, hole, f, outside: behind)
-        head(c, f, mask: rim.intersection(hole.union(front)))
-        inCavity(c, hole.intersection(behind), f)
+        head(c, f, mask: Path.polygon(Geometry.rimMask), blend: f.tuckStyle == .blend ? f.tuck : 0)
     }
 
-    /// The part of the tucking head still in front of the shell: all of it to tuck 0.35, then the head
-    /// shrunk about the face centre to nothing by 0.95. At the halfway step (0.5) most of it is out.
-    static func inFront(_ f: Frame) -> Path {
-        let k = 1 - smoothstep(0.35, 0.95, f.tuck)
-        guard k > 0.005 else { return Path() }
-        let t = headTransform(f), p = Geometry.faceCentre.applying(t)
-        return Path.smooth(Geometry.head).applying(t)
-            .applying(CGAffineTransform(translationX: p.x, y: p.y).scaledBy(x: k, y: k).translatedBy(x: -p.x, y: -p.y))
-    }
-
-    /// The opening: dark inside, deepest at the upper right where it runs back under the shell, with
-    /// a lit lip along its lower left. Drawn under the head; at rest the head covers all of it.
-    static func cavity(_ c: GraphicsContext, _ hole: Path, _ f: Frame, outside: Path) {
-        let o = Geometry.shellOpening
-        c.fill(hole, with: .linearGradient(Gradient(colors: [Color(hex: 0x0A3A30), Palette.opening, Color(hex: 0x23806A)]),
-                                           startPoint: CGPoint(x: o.c.x + o.r.width * 0.6, y: o.c.y - o.r.height * 0.7),
-                                           endPoint: CGPoint(x: o.c.x - o.r.width * 0.7, y: o.c.y + o.r.height * 0.8)))
-        var lip = c
-        lip.clip(to: Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(hole).intersection(outside))
-        lip.stroke(hole, with: .linearGradient(Gradient(colors: [.clear, Color(hex: 0x9BE3C0).opacity(0.7)]),
-                                               startPoint: CGPoint(x: o.c.x + o.r.width, y: o.c.y - o.r.height),
-                                               endPoint: CGPoint(x: o.c.x - o.r.width, y: o.c.y + o.r.height)), lineWidth: 9)
-    }
-
-    /// On the head inside the opening: the shell's lip casts a soft shadow around the edge, and the
-    /// deeper he is, the darker it gets.
-    static func inCavity(_ c: GraphicsContext, _ inside: Path, _ f: Frame) {
-        var s = c
-        s.clip(to: inside)
-        s.clip(to: Path.smooth(Geometry.head).applying(headTransform(f)))
-        let hole = Geometry.shellOpening.path
-        let k = Double(smoothstep(0, 0.6, f.tuck))
-        for w in stride(from: 8.0, through: 64.0, by: 8.0) {
-            s.stroke(hole, with: .color(Palette.opening.opacity(0.07 * k)), lineWidth: w)
-        }
-        s.fill(hole, with: .color(Palette.opening.opacity(0.22 * k)))
-    }
-
-    /// The head's transform for a frame: pose, tilt about the neck, and the tuck (back and smaller).
+    /// The head's transform for a frame: pose and tilt about the neck, then the tuck by style.
     static func headTransform(_ f: Frame) -> CGAffineTransform {
-        let p = Geometry.headPivot, back = 1 - 0.55 * f.tuck
-        return CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
-                                 y: f.headY + f.tuck * Geometry.tuckShift.y)
-            .translatedBy(x: p.x, y: p.y).rotated(by: f.tilt).scaledBy(x: back, y: back)
-            .translatedBy(x: -p.x, y: -p.y)
+        let p = Geometry.headPivot
+        let pose = CGAffineTransform(translationX: -p.x, y: -p.y).rotated(by: f.tilt)
+            .concatenating(CGAffineTransform(translationX: p.x + f.headX, y: p.y + f.headY))
+        let t = f.tuck
+        let (anchor, k, shift): (CGPoint, CGFloat, CGPoint) = switch f.tuckStyle {
+        case .neck: (p, 1 - 0.4 * t, Geometry.tuckNeck)
+        case .hunker: (p, 1 - 0.2 * t, Geometry.tuckHunker)
+        case .blend: (Geometry.neckFadeFrom, 1 - 0.75 * t, .zero)   // into where the neck meets the body
+        }
+        return pose
+            .concatenating(CGAffineTransform(translationX: -anchor.x, y: -anchor.y))
+            .concatenating(CGAffineTransform(scaleX: k, y: k))
+            .concatenating(CGAffineTransform(translationX: anchor.x + shift.x * t, y: anchor.y + shift.y * t))
     }
 
-    static func head(_ c: GraphicsContext, _ f: Frame, mask: Path) {
-        c.drawLayer { layer in
+    /// Style B: the shell leans forward and down about its back-right foot as he tucks.
+    static func lean(_ f: Frame) -> CGAffineTransform {
+        guard f.tuckStyle == .hunker, f.tuck > 0 else { return .identity }
+        let a = Geometry.lean, t = f.tuck
+        return CGAffineTransform(translationX: -a.x, y: -a.y).rotated(by: -0.05 * t)
+            .concatenating(CGAffineTransform(translationX: a.x + Geometry.leanShift.x * t, y: a.y + Geometry.leanShift.y * t))
+    }
+
+    /// Style B: the leaned shell drawn again over the head, inside the lip oval (grown from its centre
+    /// by tuck), so the shell's front edge comes down over the head. Over the shell itself it draws
+    /// the same pixels. A soft shadow falls on the head under the lip.
+    static func hunkerLip(_ c: GraphicsContext, _ f: Frame) {
+        let t = f.tuck
+        guard t > 0.001 else { return }
+        let o = Geometry.hunkerLip
+        let lip = Path(ellipseIn: CGRect(x: o.c.x - o.r.width * t, y: o.c.y - o.r.height * t,
+                                         width: 2 * o.r.width * t, height: 2 * o.r.height * t))
+        var flap = c
+        flap.clip(to: Path.polygon(Geometry.rimMask))
+        flap.clip(to: lip)
+        flap.concatenate(lean(f))
+        shell(flap, tuck: t)
+        var s = c
+        s.clip(to: Path.smooth(Geometry.head).applying(headTransform(f)))
+        s.clip(to: Path(CGRect(x: -500, y: -500, width: 2000, height: 2000)).subtracting(lip))
+        for w in stride(from: 6.0, through: 36.0, by: 6.0) {
+            s.stroke(lip, with: .color(Palette.shadow.opacity(0.05)), lineWidth: w)
+        }
+    }
+
+    /// `blend` (style C) tints the head toward the shell's colour, softens its edge and, at the very
+    /// end, fades what is left, so it melts into the body with no edge.
+    static func head(_ c: GraphicsContext, _ f: Frame, mask: Path, blend: CGFloat = 0) {
+        var o = c
+        if blend > 0.001 {
+            o.opacity = Double(1 - smoothstep(0.75, 1, blend))
+            o.addFilter(.blur(radius: 14 * blend))
+        }
+        o.drawLayer { layer in
             layer.clip(to: mask)
             layer.concatenate(headTransform(f))
             let head = Path.smooth(Geometry.head)
@@ -124,6 +125,9 @@ enum Painter {
             var onHead = layer
             onHead.clip(to: head)
             face(onHead, f)
+            if blend > 0.001 {
+                onHead.fill(head, with: .color(Palette.blendShell.opacity(0.85 * Double(smoothstep(0.15, 0.9, blend)))))
+            }
         }
     }
 

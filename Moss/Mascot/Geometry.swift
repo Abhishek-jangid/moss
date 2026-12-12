@@ -78,7 +78,7 @@ enum Geometry {
         CGPoint(x: 446.7, y: 433.3), CGPoint(x: 462.2, y: 522.2), CGPoint(x: 471.1, y: 577.8), CGPoint(x: 522.2, y: 605.6),
         CGPoint(x: 533.3, y: 666.7), CGPoint(x: 544.4, y: 1222.2), CGPoint(x: -222.2, y: 1222.2),
     ]
-    static let shellOpening = Oval(c: CGPoint(x: 333.3, y: 522.2), r: CGSize(width: 80, height: 111.1))
+    static let hunkerLip = Oval(c: CGPoint(x: 577.8, y: 277.8), r: CGSize(width: 366.7, height: 390))
     static let eyeL = Oval(c: CGPoint(x: 217.8, y: 500), r: CGSize(width: 20.6, height: 35))
     static let eyeR = Oval(c: CGPoint(x: 353.9, y: 478.9), r: CGSize(width: 20, height: 34.4))
     static let glintL = Oval(c: CGPoint(x: 223.3, y: 480.6), r: CGSize(width: 6.7, height: 7.2))
@@ -94,7 +94,10 @@ enum Geometry {
     static let smileC2 = CGPoint(x: 300, y: 542.2)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
-    static let tuckShift = CGPoint(x: 4.4, y: -53.3)
+    static let tuckNeck = CGPoint(x: 16.7, y: 0)
+    static let tuckHunker = CGPoint(x: 44.4, y: 11.1)
+    static let lean = CGPoint(x: 815.6, y: 755.6)
+    static let leanShift = CGPoint(x: -22.2, y: 8.9)
     static let faceCentre = CGPoint(x: 286.7, y: 505.6)
     static let designOrigin = CGPoint(x: 116.7, y: 144.4)
     static let designSize = CGPoint(x: 766.7, y: 666.7)
@@ -120,7 +123,7 @@ enum Palette {
     static let blush = Color(hex: 0xFF9FB0)
     static let shadow = Color(hex: 0x2A3A33)
     static let contact = Color(hex: 0x1D2A24)
-    static let opening = Color(hex: 0x0F5A4A)
+    static let blendShell = Color(hex: 0x2D9F84)
     /// Sphere shading fitted to the master by fit.py: an elliptical radial gradient per part.
     enum Shade {
         static let midFoot = PartShade(c: CGPoint(x: 540.8, y: 726.4), r: CGSize(width: 87.3, height: 37.3), stops: [.init(color: Color(hex: 0x185046), location: 0.5357142857142857), .init(color: Color(hex: 0x174F44), location: 0.6071428571428571), .init(color: Color(hex: 0x175146), location: 0.6785714285714286), .init(color: Color(hex: 0x1A5448), location: 0.75), .init(color: Color(hex: 0x1C594D), location: 0.8214285714285714), .init(color: Color(hex: 0x216052), location: 0.8928571428571429), .init(color: Color(hex: 0x296A5A), location: 0.9642857142857143)], glows: [Glow(c: CGPoint(x: 584.4, y: 737.8), r: CGSize(width: 33.3, height: 16.7), color: Color(hex: 0x164E45), opacity: 0.402)])
