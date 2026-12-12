@@ -43,6 +43,14 @@ final class MossRig {
     private var tuckClock: Double = 0
     private var talkUntil: Double = 0
     private var talkPhase: Double = 0
+    private var walkSteps = 0
+    private var walkPhase: Double = 0   // steps done so far, with the current one's fraction
+
+    /// One step: a foot lifts and is planted again, on the rig's clock.
+    static let stepDuration: Double = 0.45
+    /// Feet in a tortoise's order: near back, near front, far back, far front.
+    /// 0 backFootL (far front), 1 frontFoot (near front), 2 midFoot (far back), 3 backFootR (near back).
+    static let footOrder = [3, 1, 2, 0]
 
     private enum HopPhase { case grounded, anticipating(until: Double), airborne }
     private enum TuckPhase { case out, goingIn, hidden, peeking, comingOut }
@@ -64,7 +72,7 @@ final class MossRig {
 
     /// A ballistic hop: anticipation squash, take-off stretch, gravity, landing squash.
     func hop() {
-        guard case .grounded = hopPhase, tuckPhase == .out else { return }
+        guard case .grounded = hopPhase, tuckPhase == .out, !isWalking else { return }
         flash = (.happy, time + 0.9)
         guard !reduceMotion else { return }
         hopPhase = .anticipating(until: time + 0.11)
@@ -73,10 +81,22 @@ final class MossRig {
 
     /// In, hidden, a one-eyed peek, then out.
     func tuck() {
-        guard tuckPhase == .out else { return }
+        guard tuckPhase == .out, !isWalking else { return }
         tuckPhase = .goingIn
         tuckClock = 0
     }
+
+    /// Walks in place exactly `steps` steps (one foot lifted and planted per step), then stands.
+    /// Ignored while he is already walking, hopping or tucked.
+    func walk(steps: Int) {
+        guard steps > 0, !isWalking, tuckPhase == .out, case .grounded = hopPhase else { return }
+        walkSteps = steps
+        walkPhase = 0
+    }
+
+    var isWalking: Bool { walkPhase < Double(walkSteps) }
+    /// Steps finished in the current or last walk: a step counts once its foot is planted again.
+    var stepsTaken: Int { Int(walkPhase) }
 
     /// Mouth moves for a while, as if Moss is saying something.
     func talk(for seconds: Double = 1.8) {
@@ -96,6 +116,7 @@ final class MossRig {
 
         cycle(dt)
         stepTuck(dt)
+        if isWalking { walkPhase = min(walkPhase + dt / Self.stepDuration, Double(walkSteps)) }
         stepGlances()
         stepHop(dt)
         setTargets(dt)
@@ -249,6 +270,24 @@ final class MossRig {
         f.squash = reduceMotion ? 0 : value(.squash)
         f.lift = reduceMotion ? 0 : lift
         f.breath = reduceMotion ? 0 : CGFloat(sin(breathPhase))
+        if isWalking {
+            // Each step's foot rises and comes down on a half sine; the body dips a little while a
+            // foot is up and sways toward the back on near-side steps, toward the front on far-side
+            // ones. Everything is 0 at a step's start and end, so steps join and the walk ends at rest.
+            let k = Int(walkPhase), u = walkPhase - Double(k)
+            let up = CGFloat(sin(.pi * u))
+            let foot = Self.footOrder[k % 4]
+            switch foot {
+            case 0: f.liftBackL = 28 * up
+            case 1: f.liftFront = 34 * up
+            case 2: f.liftMid = 28 * up
+            default: f.liftBackR = 28 * up
+            }
+            if !reduceMotion {
+                f.walkBob = 2.5 * up
+                f.walkSway = (k % 2 == 0 ? 0.012 : -0.012) * up
+            }
+        }
         return f
     }
 }

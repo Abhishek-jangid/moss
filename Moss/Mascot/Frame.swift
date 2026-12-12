@@ -21,6 +21,14 @@ struct Frame: Sendable, Equatable {
     var lift: CGFloat = 0         // hop height
     var breath: CGFloat = 0       // -1…1
 
+    // Walking in place: how high each foot is lifted (design units), and the body's bob and sway.
+    var liftBackL: CGFloat = 0
+    var liftFront: CGFloat = 0
+    var liftMid: CGFloat = 0
+    var liftBackR: CGFloat = 0
+    var walkBob: CGFloat = 0      // design units, + down
+    var walkSway: CGFloat = 0     // radians about the floor, + leans back
+
     static let rest = Frame()
 
     /// A still with no rig in memory: `Frame.still { $0.eyeHappy = 1 }`.

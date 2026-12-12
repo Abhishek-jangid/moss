@@ -9,6 +9,7 @@ struct CompareView: View {
     @State private var rig = MossRig()
     @State private var expression: Expression = .idle
     @State private var cycling = false
+    @State private var steps = 4
 
     var body: some View {
         ScrollView {
@@ -69,6 +70,10 @@ struct CompareView: View {
                 Toggle("Cycle", isOn: $cycling)
                     .fixedSize()
                     .onChange(of: cycling) { _, on in rig.cyclesExpressions = on }
+            }
+            HStack(spacing: 8) {
+                Button("Walk \(steps) steps") { rig.walk(steps: steps) }.buttonStyle(.bordered)
+                Stepper("Steps", value: $steps, in: 1...20).labelsHidden()
             }
         }
     }

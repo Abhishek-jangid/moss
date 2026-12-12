@@ -26,14 +26,16 @@ enum Painter {
         fig.scaleBy(x: 1 + 0.5 * f.squash, y: 1 - f.squash)
         fig.translateBy(x: -g.x, y: -g.y)
 
-        shaded(fig, Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
-        shaded(fig, Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
-        shaded(fig, Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
+        // Walking in place, a lifted foot rises straight up from where it stands.
+        shaded(raised(fig, f.liftMid), Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
+        shaded(raised(fig, f.liftBackL), Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
+        shaded(raised(fig, f.liftBackR), Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
         // Breathing: shell and head swell up from the floor (volume kept), the head bobs a little
         // more; the feet stay planted. 1.2% at the peak reads as breath at 40 pt without wobbling.
         var body = fig
         let b = f.breath
-        body.translateBy(x: g.x, y: g.y)
+        body.translateBy(x: g.x, y: g.y + f.walkBob)
+        body.rotate(by: .radians(f.walkSway))
         body.scaleBy(x: 1 - 0.004 * b, y: 1 + 0.012 * b)
         body.translateBy(x: -g.x, y: -g.y)
         var leaned = body
@@ -43,7 +45,13 @@ enum Painter {
         head.translateBy(x: 0, y: -2.5 * b)
         headLayer(head, f)
         hunkerLip(body, f)
-        shaded(fig, Geometry.frontFoot.path, Palette.Shade.frontFoot)
+        shaded(raised(fig, f.liftFront), Geometry.frontFoot.path, Palette.Shade.frontFoot)
+    }
+
+    static func raised(_ c: GraphicsContext, _ lift: CGFloat) -> GraphicsContext {
+        var r = c
+        r.translateBy(x: 0, y: -lift)
+        return r
     }
 
     /// Head and neck, one part, masked once by the shell's front rim, so the head slides into the
