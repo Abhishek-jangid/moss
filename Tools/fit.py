@@ -41,9 +41,6 @@ def smooth(pts, n=16):
                         u**3 * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t**3 * p2[1]))
     return out
 
-def rounded(pts, r):  # close enough to Path.roundedPolygon for masking: the polygon itself
-    return pts
-
 def outline(name):
     kind, *a = geom.SHAPES[name]
     if kind == 'oval':
@@ -108,6 +105,39 @@ def gradient_at(res, x, y):
             k = (t - l0) / (l1 - l0); return tuple(c0[i] + (c1[i] - c0[i]) * k for i in range(3))
     return st[-1][1]
 
+def model_at(res, x, y, glows=True):
+    c = gradient_at(res, x, y)
+    if not glows: return c
+    for (gx, gy), (rx, ry), h, op in res['glows']:
+        d = (((x - gx) / rx) ** 2 + ((y - gy) / ry) ** 2) ** 0.5
+        if d < 1:
+            col = [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+            c = tuple(c[i] + op * (1 - d) * (col[i] - c[i]) for i in range(3))
+    return c
+
+PLATE_COLOR = (0xd6, 0xfa, 0xe6)   # the master's lightest plate tone; opacity comes from each plate's edge
+
+def plate_step(poly, px, is_moss, d=5):
+    """A plate's opacity from its edge in the master: mean luminance step from 5 px outside to 5 px
+    inside, every ~10 px along the edge (paper and hidden edges skipped), as an overlay opacity."""
+    import math
+    L = lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+    cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
+    steps, outs = [], []
+    for i in range(len(poly)):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % len(poly)]
+        n = max(1, int(math.hypot(x1 - x0, y1 - y0) / 10))
+        for j in range(n):
+            t = (j + 0.5) / n; x = x0 + (x1 - x0) * t; y = y0 + (y1 - y0) * t
+            nx, ny = -(y1 - y0), x1 - x0; ln = math.hypot(nx, ny); nx /= ln; ny /= ln
+            if (cx - x) * nx + (cy - y) * ny < 0: nx, ny = -nx, -ny        # point the normal inwards
+            pi = (round(x + nx * d), round(y + ny * d)); po = (round(x - nx * d), round(y - ny * d))
+            if not (is_moss(*pi) and is_moss(*po)): continue
+            steps.append(L(px(*pi)) - L(px(*po))); outs.append(px(*po))
+    step = sorted(steps)[len(steps) // 2]                                # median: robust to the head's edge
+    out = tuple(sum(c[k] for c in outs) / len(outs) for k in range(3))
+    return '%02x%02x%02x' % PLATE_COLOR, round(max(0.0, step / (L(PLATE_COLOR) - L(out))), 3), len(steps), round(step, 1)
+
 def solve4(A, b):
     n = 4; M = [A[i][:] + [b[i]] for i in range(n)]
     for i in range(n):
@@ -120,10 +150,13 @@ def solve4(A, b):
                 M[r] = [M[r][k] - f * M[i][k] for k in range(n + 1)]
     return [M[i][n] / M[i][i] for i in range(n)]
 
-def add_glows(res, pts, px, count):
+def add_glows(res, pts, px, count, overlay=None):
     """Greedy soft glows on the residual: colour and opacity by least squares per candidate."""
     T = [px(x, y) for x, y in pts]
     B = [gradient_at(res, x, y) for x, y in pts]
+    if overlay:   # (colour, opacity) per pixel or None: the plates, already part of the model
+        for i, o in enumerate(overlay(pts)):
+            if o: B[i] = tuple(B[i][c] + o[1] * (o[0][c] - B[i][c]) for c in range(3))
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     for _ in range(count):
         best = None
@@ -163,6 +196,8 @@ def add_glows(res, pts, px, count):
     rms = (sum((T[i][c] - B[i][c]) ** 2 for i in range(len(pts)) for c in range(3)) / len(pts) / 3) ** 0.5
     return rms
 
+SCUTES = ('scute1', 'scute2', 'scute3', 'scute4')
+
 def main():
     px, W, H = load()
     def is_moss(x, y):
@@ -191,10 +226,24 @@ def main():
         if k == 'head': vis = [p for p in vis if not is_face(*p)]
         res, rms = fit(k, vis, px)
         n = GLOWS.get(k, 0)
-        grms = add_glows(res, vis[::2] if len(vis) > 3000 else vis, px, n) if n else rms
+        overlay = None
+        if k == 'shell':
+            # Plates first against the bare gradient; glows are then fitted over gaps *and* plates with
+            # the plates in the model, so the glows can't soak up the plates' light; then plates again.
+            ops = [plate_step(geom.SHAPES[s_][1], px, is_moss)[1] for s_ in SCUTES]
+            col = PLATE_COLOR
+            owner = {p: ops[i] for i, s_ in enumerate(SCUTES) for p in m[s_]}
+            vis = vis + [p for p in plates if p not in later[k] and is_moss(*p) and all(
+                is_moss(min(W - 1, p[0] + dx), min(H - 1, p[1] + dy)) for dx in (-5, 0, 5) for dy in (-5, 0, 5))]
+            overlay = lambda pts: [((col), owner[p]) if p in owner else None for p in pts]
+        grms = add_glows(res, vis[::2] if len(vis) > 3000 else vis, px, n, overlay) if n else rms
         out[k] = res
         print(f'{k:10s} {len(vis):5d} px  centre {res["c"]}  radii {res["r"]}  rms {rms:.1f} -> {grms:.1f} with {len(res["glows"])} glows')
-    # Back feet share one fit each; both are written.
+    out['plate'] = []
+    for k in SCUTES:
+        h, op, n, step = plate_step(geom.SHAPES[k][1], px, is_moss)
+        out['plate'].append((h, op))
+        print(f'{k:10s} edge step {step:+.1f} L over {n} edge points -> overlay #{h} at {op}')
     with open('Tools/shading_fit.py', 'w') as f:
         f.write('# Generated by fit.py from the master and geom.py. Do not edit; refit instead.\n')
         f.write('FIT = ' + repr(out) + '\n')

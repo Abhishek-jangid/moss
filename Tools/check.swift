@@ -13,6 +13,8 @@ let args = CommandLine.arguments
 guard args.count > 1, let src = CGImageSourceCreateWithURL(URL(fileURLWithPath: args[1]) as CFURL, nil),
       let img = CGImageSourceCreateImageAtIndex(src, 0, nil) else { print("usage: check.swift shot.png [step] [diff.png]"); exit(1) }
 let step = args.count > 2 ? Int(args[2]) ?? 10 : 10
+// profile: swift check.swift shot.png profile x0,y0 x1,y1 — image vs code along a line, every 2 master px.
+let profile = args.count > 4 && args[2] == "profile"
 let W = img.width, H = img.height
 var px = [UInt8](repeating: 0, count: W * H * 4)
 let ctx = CGContext(data: &px, width: W, height: H, bitsPerComponent: 8, bytesPerRow: W * 4,
@@ -53,6 +55,16 @@ func mapper(_ run: (Int, Int)) -> (Double, Double) -> (Int, Int) {
     }
 }
 let imageAt = mapper(r[0]), codeAt = mapper(r[1])
+if profile {
+    let a = args[3].split(separator: ",").map { Double($0)! }, b = args[4].split(separator: ",").map { Double($0)! }
+    let n = Int(max(abs(b[0] - a[0]), abs(b[1] - a[1])) / 2)
+    for i in 0...n {
+        let t = Double(i) / Double(max(n, 1)), mx = a[0] + (b[0] - a[0]) * t, my = a[1] + (b[1] - a[1]) * t
+        let ia = imageAt(mx, my), ca = codeAt(mx, my)
+        print(String(format: "(%3.0f,%3.0f)  image L %5.1f   code L %5.1f   Δ %+5.1f", mx, my, lum(avg(ia.0, ia.1)), lum(avg(ca.0, ca.1)), lum(avg(ca.0, ca.1)) - lum(avg(ia.0, ia.1))))
+    }
+    exit(0)
+}
 print("panels at y \(top): image x \(r[0]), code x \(r[1]), screenshot \(W)x\(H)")
 
 // Points in master pixels across the design rect.

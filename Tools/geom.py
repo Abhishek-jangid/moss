@@ -32,20 +32,34 @@ SHAPES = dict(
                      (336, 339), (362, 360), (381, 388), (392, 418), (397, 450), (399, 485),
                      (405, 512), (414, 532), (400, 552), (360, 567), (300, 584), (240, 580),
                      (205, 562), (174, 540), (146, 500)]),
-    scute1=('rounded', [(330, 300), (380, 275), (470, 280), (497, 340), (465, 405), (345, 400)]),
-    scute2=('rounded', [(520, 272), (585, 250), (645, 285), (660, 345), (615, 375), (525, 345)]),
-    scute3=('rounded', [(470, 415), (530, 378), (615, 388), (642, 450), (615, 515), (495, 505)]),
-    scute4=('rounded', [(660, 405), (712, 378), (748, 425), (755, 495), (712, 522), (662, 480)]),
+    # Plates: measured by Tools/plates.py (ray every 15 degrees from each plate's centre, edge where
+    # luminance drops most), radii smoothed [1,2,1]. Plate 1's lower left is behind the head, so those points are a guess.
+    scute1=('smooth', [(496, 333), (495, 355), (485, 374), (472, 390), (456, 405), (436, 415), (414, 416),
+                        (393, 414), (372, 410), (349, 397), (332, 375), (324, 352), (322, 330), (326, 310),
+                        (341, 290), (361, 280), (381, 276), (399, 274), (414, 275), (429, 277), (446, 278),
+                        (464, 284), (479, 297), (489, 313)]),
+    scute2=('smooth', [(650, 312), (656, 329), (653, 348), (643, 363), (626, 372), (607, 371), (592, 365),
+                        (578, 361), (566, 356), (553, 351), (539, 342), (529, 329), (519, 312), (512, 291),
+                        (517, 269), (534, 255), (556, 250), (576, 253), (592, 258), (604, 264), (616, 271),
+                        (625, 278), (633, 288), (641, 299)]),
+    scute3=('smooth', [(632, 442), (638, 462), (638, 487), (627, 508), (609, 524), (586, 535), (561, 536),
+                        (538, 531), (515, 523), (495, 508), (481, 488), (471, 465), (468, 442), (476, 419),
+                        (491, 401), (507, 388), (525, 378), (544, 376), (561, 380), (576, 385), (590, 391),
+                        (605, 398), (617, 410), (625, 425)]),
+    scute4=('smooth', [(740, 451), (744, 460), (747, 473), (747, 490), (741, 507), (727, 521), (708, 524),
+                        (691, 516), (677, 504), (668, 491), (662, 477), (659, 464), (656, 451), (652, 436),
+                        (651, 418), (658, 401), (672, 388), (690, 384), (708, 392), (720, 406), (728, 417),
+                        (732, 427), (735, 436), (737, 443)]),
     # The shell's front rim, extended into a region. The head layer is clipped to it once,
     # so the head can slide into the shell without a seam.
     rimMask=('poly', [(-200, -200), (300, -200), (312, 250), (355, 320), (402, 390), (416, 470),
                       (434, 535), (440, 590), (470, 620), (490, 1100), (-200, 1100)]),
     # The dark opening at the front of the shell, shown as the head goes in.
     shellOpening=('oval', (320, 480), (95, 120)),
-    eyeL=('oval', (196, 452), (18, 30)),
-    eyeR=('oval', (319, 434), (18, 28)),
-    glintL=('oval', (201, 432), (5.5, 5.5)),
-    glintR=('oval', (324, 413), (5.5, 5.5)),
+    eyeL=('oval', (196, 450), (18.5, 31.5)),   # measured: dark blob boxes, see measure.swift dark
+    eyeR=('oval', (318.5, 431), (18, 31)),
+    glintL=('oval', (201, 432.5), (6, 6.5)),
+    glintR=('oval', (323.5, 413), (6, 6)),
     blushL=('oval', (178, 505), (26, 12)),
     blushR=('oval', (342, 488), (24, 11)),
 )
@@ -59,11 +73,11 @@ POINTS = dict(
     designOrigin=(105, 130),   # designRect: the part of the grid Moss uses, with hop headroom
     designSize=(690, 600),
 )
-SCALARS = dict(plateCorner=30, smileWidth=7.5, smileDepth=21, faceLookX=10, faceLookY=6)
+SCALARS = dict(plateSoftness=2.5, smileWidth=7.5, smileDepth=21, faceLookX=10, faceLookY=6)
 
 # Sampled colours, named by role.
 COLORS = dict(
-    background='f5f3ef', eye='1e1e1e', glint='ffffff', blush='ff9fb0',
+    background='f5f3ef', eye='242423', eyeTop='323131', eyeBottom='1b1b1b', glint='ffffff', blush='ff9fb0',
     shadow='2a3a33', contact='1d2a24', opening='0f5a4a',
 )
 

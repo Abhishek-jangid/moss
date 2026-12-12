@@ -54,26 +54,6 @@ extension Path {
         return p
     }
 
-    /// A polygon with each corner rounded by a quadratic of the given radius (the shell's plates).
-    static func roundedPolygon(_ pts: [CGPoint], radius: CGFloat) -> Path {
-        var p = Path()
-        let n = pts.count
-        guard n > 2 else { return p }
-        func toward(_ a: CGPoint, _ b: CGPoint, _ d: CGFloat) -> CGPoint {
-            let len = hypot(b.x - a.x, b.y - a.y)
-            let k = min(d, len / 2) / max(len, 0.001)
-            return CGPoint(x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k)
-        }
-        p.move(to: toward(pts[0], pts[1], radius))
-        for i in 1...n {
-            let v = pts[i % n], prev = pts[i - 1], next = pts[(i + 1) % n]
-            p.addLine(to: toward(v, prev, radius))
-            p.addQuadCurve(to: toward(v, next, radius), control: v)
-        }
-        p.closeSubpath()
-        return p
-    }
-
     static func polygon(_ pts: [CGPoint]) -> Path {
         var p = Path()
         p.addLines(pts)

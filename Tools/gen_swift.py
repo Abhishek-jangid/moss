@@ -33,6 +33,12 @@ for k, v in geom.COLORS.items():
 out.append('    /// Sphere shading fitted to the master by fit.py: an elliptical radial gradient per part.')
 out.append('    enum Shade {')
 for k, v in shading_fit.FIT.items():
+    if k == 'plate': continue
     out.append(f"        static let {k} = PartShade(c: {pt(v['c'])}, r: {sz(v['r'])}, stops: {stops(v['stops'])}, glows: [{', '.join(glow(g) for g in v['glows'] + geom.GLOWS.get(k, []))}])")
+pc = shading_fit.FIT['plate'][0][0]
+out.append(f'        /// The plates: one light overlay, each plate evenly, at the opacity its edge step in the')
+out.append(f'        /// master gives (scute1…4).')
+out.append(f'        static let plateColor = {col(pc)}')
+out.append(f"        static let plateOpacity: [Double] = [{', '.join(str(o) for _, o in shading_fit.FIT['plate'])}]")
 out += ['    }', '}', '']
 open(sys.argv[1] if len(sys.argv) > 1 else 'Moss/Mascot/Geometry.swift', 'w').write('\n'.join(out))

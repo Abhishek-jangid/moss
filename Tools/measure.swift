@@ -36,6 +36,28 @@ case "row":
 case "col":
     let x = Int(a[1])!, s = a.count > 4 ? Int(a[4])! : 10
     print(stride(from: Int(a[2])!, through: Int(a[3])!, by: s).map { "\($0):\(hex(x, $0))" }.joined(separator: " "))
+case "dark": break
 default:
-    print("modes: outline | px | row | col")
+    print("modes: outline | px | row | col | dark")
+}
+
+// dark: bounding boxes of near-black blobs (eyes, mouth) and white blobs (glints) in the head area.
+if a.first == "dark" {
+    for (name, test) in [("dark", { (c: (Int, Int, Int)) in 0.299 * Double(c.0) + 0.587 * Double(c.1) + 0.114 * Double(c.2) < 80 }),
+                         ("white", { (c: (Int, Int, Int)) in c.0 > 249 && c.1 > 249 && c.2 > 249 })] {
+        var seen = Set<Int>()
+        for y in 380..<520 { for x in 150..<360 where !seen.contains(y * W + x) && test(rgb(x, y)) {
+            var stack = [(x, y)], box = (x, y, x, y), n = 0, sx = 0, sy = 0
+            seen.insert(y * W + x)
+            while let (px, py) = stack.popLast() {
+                n += 1; sx += px; sy += py
+                box = (min(box.0, px), min(box.1, py), max(box.2, px), max(box.3, py))
+                for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                    let q = (px + dx, py + dy)
+                    if (150..<360).contains(q.0) && (380..<520).contains(q.1) && !seen.contains(q.1 * W + q.0) && test(rgb(q.0, q.1)) { seen.insert(q.1 * W + q.0); stack.append(q) }
+                }
+            }
+            if n > 15 { print("\(name) box x \(box.0)…\(box.2) y \(box.1)…\(box.3)  centroid (\(sx / n), \(sy / n))  px \(n)") }
+        } }
+    }
 }

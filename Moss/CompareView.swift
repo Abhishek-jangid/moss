@@ -40,6 +40,7 @@ struct CompareView: View {
                         .frame(width: 44, alignment: .leading)
                     MasterCanvas().frame(width: w, height: w / DesignSpace.aspect)
                     CodeCanvas().frame(width: w, height: w / DesignSpace.aspect)
+                        .background(Palette.background)   // the image carries its paper; match it
                     Spacer()
                 }
             }
