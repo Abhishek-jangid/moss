@@ -58,7 +58,7 @@ enum Painter {
 
     /// The head's transform for a frame: pose and tilt about the neck, then the tuck: back and smaller.
     static func headTransform(_ f: Frame) -> CGAffineTransform {
-        let p = Geometry.headPivot, k = 1 - 0.28 * f.tuck
+        let p = Geometry.headPivot, k = 1 - 0.2 * f.tuck
         return CGAffineTransform(translationX: f.headX + f.tuck * Geometry.tuckShift.x,
                                  y: f.headY + f.tuck * Geometry.tuckShift.y)
             .translatedBy(x: p.x, y: p.y).rotated(by: f.tilt).scaledBy(x: k, y: k)

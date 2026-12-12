@@ -94,7 +94,7 @@ enum Geometry {
     static let smileC2 = CGPoint(x: 300, y: 542.2)
     static let headPivot = CGPoint(x: 366.7, y: 622.2)
     static let ground = CGPoint(x: 522.2, y: 777.8)
-    static let tuckShift = CGPoint(x: 64.4, y: 15.6)
+    static let tuckShift = CGPoint(x: 44.4, y: 11.1)
     static let lean = CGPoint(x: 815.6, y: 755.6)
     static let leanShift = CGPoint(x: 0, y: 4.4)
     static let hunkerLipFrom = CGPoint(x: 66.7, y: -288.9)
