@@ -91,7 +91,7 @@ POINTS = dict(
     # Smile: a cubic through the master's measured centreline (y 479 at x 239, 484.5 flat from x 254 to
     # 263, 474 at x 281): shallow and flat-bottomed. Then, at the person's gate call, a little shorter
     # and thicker (10.5 px): matched to the master's dark area and extent in the panel (panel.py face).
-    neckFadeFrom=(432, 560), neckFadeTo=(478, 560),   # the neck fades into the shell between these x
+    neckFadeFrom=(427.4, 560), neckFadeTo=(482.6, 560),   # the neck fades into the shell between these x (20% wider than measured: smoother)
     smileA=(244, 480), smileB=(277.5, 475), smileC1=(252, 488), smileC2=(270, 488),
     headPivot=(330, 560),     # head tilts around the base of the neck
     ground=(470, 700),        # squash anchor: where the feet meet the floor

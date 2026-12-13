@@ -86,8 +86,8 @@ enum Geometry {
     static let blushL = Oval(c: CGPoint(x: 197.8, y: 561.1), r: CGSize(width: 28.9, height: 13.3))
     static let blushR = Oval(c: CGPoint(x: 380, y: 542.2), r: CGSize(width: 26.7, height: 12.2))
     static let scutes = [scute1, scute2, scute3, scute4]
-    static let neckFadeFrom = CGPoint(x: 480, y: 622.2)
-    static let neckFadeTo = CGPoint(x: 531.1, y: 622.2)
+    static let neckFadeFrom = CGPoint(x: 474.9, y: 622.2)
+    static let neckFadeTo = CGPoint(x: 536.2, y: 622.2)
     static let smileA = CGPoint(x: 271.1, y: 533.3)
     static let smileB = CGPoint(x: 308.3, y: 527.8)
     static let smileC1 = CGPoint(x: 280, y: 542.2)
