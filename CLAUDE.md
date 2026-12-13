@@ -61,3 +61,39 @@ Sampled from the master (master pixels, 900 px image):
   without editing the project file.
 
 The person chose and designed the character; the agent rebuilds and animates it.
+
+## Changelog
+
+### 2026-12-13: colour configuration (branch `tint`, merged into `main`)
+
+Moss can be recoloured per part, for apps whose brand colours differ from the master's mint.
+
+```swift
+MossView(rig: rig)
+    .mossColors(head: Color("MossHead"), shell: Color("MossShell"),
+                feet: Color("MossFeet"), scales: [Color("Scale1"), nil, nil, nil])
+```
+
+- **API:** the `.mossColors(head:shell:feet:scales:)` view modifier recolours every Moss inside the
+  view (`MossView` and `MossStill`). `MossStill.image(_:width:background:colors:)` takes a
+  `MossColors` directly, because the image renderer has no surrounding environment.
+- **One colour per part, used as its mid tone.** Highlights and shadows are worked out from it by
+  moving the master's shading in OKLCH: lightness shifts by the same amount, chroma scales, hue
+  rotates. The light and dark pattern stays the same as the master's.
+- **Parts:** `head` (includes the neck), `shell`, `feet` (all four feet, one colour; the back feet
+  keep their darker offset from the front foot), `scales` (the four shell plates, in order top
+  left behind the head, top right, lower middle, right edge; each can differ).
+- **Defaults:** a nil or missing colour keeps the master's mint. A nil scale follows the shell. The
+  shell's rim light, the head's shadow on the shell and the lip rim follow the shell.
+- **Not recoloured:** eyes, mouth, glints, blush, ground shadow, background.
+- **Behaviour:** colours switch instantly (no animation). Colours from the app's asset catalog are
+  resolved in the view's environment, so light and dark variants follow the system.
+- **Limit:** very light or very dark mid tones clip at white or black, so they lose some highlight
+  or shadow.
+- **Code:** `Moss/Mascot/Tint.swift` (`MossColors`, the modifier, `MossPalette`, the OKLCH
+  recolour). `Painter.draw` takes a `palette:`; `Geometry.swift` is unchanged apart from the neck.
+- **Compare screen:** a Colours section with pickers for head, shell, feet and each scale, and Reset.
+- **Neck blend:** where the head meets the shell, the neck fades out over a band 50% wider than
+  measured (69 master px, centred at x 455), squared ((1 - t)², `Painter.neckFade`) so its rounded
+  end doesn't show when the head and shell colours differ. A slanted blend across the line from
+  the neck's top edge to leg 1 was tried and reverted.
