@@ -6,7 +6,7 @@ import SwiftUI
 /// Every part shades like a sphere: a radial gradient fitted to the master (fit.py), clipped to
 /// the part, plus soft glows. No outlines; parts meet where their colours already agree.
 enum Painter {
-    static func draw(_ f: Frame, in ctx: GraphicsContext, size: CGSize) {
+    static func draw(_ f: Frame, in ctx: GraphicsContext, size: CGSize, palette p: MossPalette = .standard) {
         var c = ctx
         c.concatenate(DesignSpace.transform(for: size))
         let g = Geometry.ground
@@ -27,9 +27,9 @@ enum Painter {
         fig.translateBy(x: -g.x, y: -g.y)
 
         // Walking in place, a lifted foot rises straight up from where it stands.
-        shaded(raised(fig, f.liftMid), Path.smooth(Geometry.midFoot), Palette.Shade.midFoot)
-        shaded(raised(fig, f.liftBackL), Path.smooth(Geometry.backFootL), Palette.Shade.backFootL)
-        shaded(raised(fig, f.liftBackR), Path.smooth(Geometry.backFootR), Palette.Shade.backFootR)
+        shaded(raised(fig, f.liftMid), Path.smooth(Geometry.midFoot), p.midFoot)
+        shaded(raised(fig, f.liftBackL), Path.smooth(Geometry.backFootL), p.backFootL)
+        shaded(raised(fig, f.liftBackR), Path.smooth(Geometry.backFootR), p.backFootR)
         // Breathing: shell and head swell up from the floor (volume kept), the head bobs a little
         // more; the feet stay planted. 1.2% at the peak reads as breath at 40 pt without wobbling.
         var body = fig
@@ -40,12 +40,12 @@ enum Painter {
         body.translateBy(x: -g.x, y: -g.y)
         var leaned = body
         leaned.concatenate(lean(f))
-        shell(leaned, tuck: f.tuck)
+        shell(leaned, p, tuck: f.tuck)
         var head = body
         head.translateBy(x: 0, y: -2.5 * b)
-        headLayer(head, f)
-        hunkerLip(body, f)
-        shaded(raised(fig, f.liftFront), Geometry.frontFoot.path, Palette.Shade.frontFoot)
+        headLayer(head, f, p)
+        hunkerLip(body, f, p)
+        shaded(raised(fig, f.liftFront), Geometry.frontFoot.path, p.frontFoot)
     }
 
     static func raised(_ c: GraphicsContext, _ lift: CGFloat) -> GraphicsContext {
@@ -60,8 +60,8 @@ enum Painter {
     ///
     /// Tucking, the head pulls back a little and the shell hunkers down over it (lean, hunkerLip).
     /// No hole or slot is ever cut in the shell.
-    static func headLayer(_ c: GraphicsContext, _ f: Frame) {
-        head(c, f, mask: Path.polygon(Geometry.rimMask))
+    static func headLayer(_ c: GraphicsContext, _ f: Frame, _ p: MossPalette) {
+        head(c, f, p, mask: Path.polygon(Geometry.rimMask))
     }
 
     /// The head's transform for a frame: pose and tilt about the neck, then the tuck: back and smaller.
@@ -85,7 +85,7 @@ enum Painter {
     /// over the head (from hunkerLipFrom) as he tucks: the shell's front edge comes down over him.
     /// Over the shell itself it draws the same pixels. Along the edge, on the head only: a soft lit
     /// rim and a soft shadow under it.
-    static func hunkerLip(_ c: GraphicsContext, _ f: Frame) {
+    static func hunkerLip(_ c: GraphicsContext, _ f: Frame, _ p: MossPalette) {
         let t = f.tuck
         guard t > 0.001 else { return }
         let o = Geometry.hunkerLip, from = Geometry.hunkerLipFrom
@@ -96,7 +96,7 @@ enum Painter {
         c.drawLayer { flap in
             var leaned = flap
             leaned.concatenate(lean(f))
-            shell(leaned, tuck: t)
+            shell(leaned, p, tuck: t)
             flap.blendMode = .destinationIn
             flap.addFilter(.blur(radius: 10))
             flap.fill(lip, with: .color(.black))
@@ -112,16 +112,16 @@ enum Painter {
         under.stroke(lip.offsetBy(dx: -4, dy: 16), with: .color(Palette.shadow.opacity(0.22)), lineWidth: 22)
         var rim = onHead
         rim.addFilter(.blur(radius: 6))
-        rim.stroke(lip, with: .color(Color(hex: 0x9BE3C0).opacity(0.35)), lineWidth: 10)
+        rim.stroke(lip, with: .color(p.lipRim.opacity(0.35)), lineWidth: 10)
     }
 
-    static func head(_ c: GraphicsContext, _ f: Frame, mask: Path) {
+    static func head(_ c: GraphicsContext, _ f: Frame, _ p: MossPalette, mask: Path) {
         c.drawLayer { layer in
             layer.clip(to: mask)
             layer.concatenate(headTransform(f))
             let head = Path.smooth(Geometry.head)
             layer.drawLayer { h in
-                shaded(h, head, Palette.Shade.head)
+                shaded(h, head, p.head)
                 h.blendMode = .destinationOut
                 h.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
                        with: .linearGradient(Gradient(colors: [.clear, .black]),
@@ -134,20 +134,30 @@ enum Painter {
     }
 
     /// The shell, then its four plates: rounded hexagons, each evenly lighter.
-    static func shell(_ c: GraphicsContext, tuck: CGFloat = 0) {
+    static func shell(_ c: GraphicsContext, _ p: MossPalette, tuck: CGFloat = 0) {
         let shell = Path.smooth(Geometry.shell)
-        shaded(c, shell, Palette.Shade.shell)
+        shaded(c, shell, p.shell)
         var inShell = c
         inShell.clip(to: shell)
-        rimLight(inShell, shell)
+        // A plate with its own colour: the shell's shading in that colour, under the shell's lights and
+        // shadows, masked softly by the plate (about plateSoftness wide, like the overlay's edge).
+        for (plate, tinted) in zip(Geometry.scutes, p.plateShell) {
+            guard let tinted else { continue }
+            inShell.drawLayer { l in
+                shaded(l, shell, tinted)
+                l.blendMode = .destinationIn
+                l.addFilter(.blur(radius: Geometry.plateSoftness / 2))
+                l.fill(Path.roundedPolygon(plate, radius: Geometry.plateCorner), with: .color(.black))
+            }
+        }
+        rimLight(inShell, shell, p)
         // The head's shadow on the shell leaves with the head: left behind, it outlined a hole.
         inShell.opacity = 1 - smoothstep(0, 0.45, tuck)
-        headShadow(inShell)
+        headShadow(inShell, p)
         inShell.opacity = 1
         // Two fills per plate, the second inset by plateSoftness: a soft edge about as wide as the
         // master's (3 px), still definite.
-        let colour = Palette.Shade.plateColor
-        for (plate, opacity) in zip(Geometry.scutes, Palette.Shade.plateOpacity) {
+        for (i, (plate, opacity)) in zip(Geometry.scutes, Palette.Shade.plateOpacity).enumerated() {
             let c = CGPoint(x: plate.map(\.x).reduce(0, +) / CGFloat(plate.count),
                             y: plate.map(\.y).reduce(0, +) / CGFloat(plate.count))
             let inset = plate.map { p -> CGPoint in
@@ -157,19 +167,19 @@ enum Painter {
             }
             for outline in [plate, inset] {
                 inShell.fill(Path.roundedPolygon(outline, radius: Geometry.plateCorner),
-                             with: .color(colour.opacity(opacity / 2)))
+                             with: .color(p.plateOverlay[i].opacity(opacity / 2)))
             }
         }
     }
 
     /// The shell's rim light down its right side: stacked strokes of its outline (half of each falls
     /// outside and is clipped), faded in from the left so it only shows on the right.
-    static func rimLight(_ c: GraphicsContext, _ shell: Path) {
+    static func rimLight(_ c: GraphicsContext, _ shell: Path, _ p: MossPalette) {
         let rim = Geometry.rim
         c.drawLayer { s in
             let steps = 6
             for i in 1...steps {
-                s.stroke(shell, with: .color(rim.color.opacity(rim.opacity / Double(steps))),
+                s.stroke(shell, with: .color(p.rim.opacity(rim.opacity / Double(steps))),
                          lineWidth: rim.depth * 2 * CGFloat(i) / CGFloat(steps))
             }
             s.blendMode = .destinationIn
@@ -181,14 +191,14 @@ enum Painter {
     /// A wide soft shadow where the head meets the shell (never a colour step): stacked strokes of
     /// the head's outline, so the shell darkens toward the head's right edge. The head covers the
     /// inner half of every stroke.
-    static func headShadow(_ c: GraphicsContext) {
+    static func headShadow(_ c: GraphicsContext, _ p: MossPalette) {
         let hs = Geometry.headShadow
         c.drawLayer { s in
             let head = Path.smooth(Geometry.head)
             let steps = 8
             for i in 1...steps {
                 let width = hs.depth * 2 * CGFloat(i) / CGFloat(steps)
-                s.stroke(head, with: .color(hs.color.opacity(hs.opacity / Double(steps))), lineWidth: width)
+                s.stroke(head, with: .color(p.headShadow.opacity(hs.opacity / Double(steps))), lineWidth: width)
             }
             // Only along the right side: fade out toward the head's top left, softly.
             s.blendMode = .destinationIn

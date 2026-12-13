@@ -11,6 +11,7 @@ struct CompareView: View {
     @State private var cycling = false
     @State private var steps = 4
     @State private var walkSpeed = 1.0
+    @State private var colors = MossColors()
 
     var body: some View {
         ScrollView {
@@ -31,8 +32,11 @@ struct CompareView: View {
                 smallSizes
 
                 live
+
+                colorPickers
             }
             .padding()
+            .mossColors(head: colors.head, shell: colors.shell, feet: colors.feet, scales: colors.scales)
         }
         .background(Color.white.ignoresSafeArea())
     }
@@ -85,6 +89,36 @@ struct CompareView: View {
         }
     }
 
+    /// Try colours on every Moss on this screen. Each picker sets its part's mid tone; a plate left
+    /// alone follows the shell.
+    private var colorPickers: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Colours").font(.headline)
+                Spacer()
+                Button("Reset") { colors = MossColors() }.buttonStyle(.bordered)
+            }
+            picker("Head", \.head, MossPalette.headMid)
+            picker("Shell", \.shell, MossPalette.shellMid)
+            picker("Feet", \.feet, MossPalette.feetMid)
+            ForEach(0..<4, id: \.self) { i in
+                ColorPicker("Scale \(i + 1)", selection: Binding(
+                    get: { colors.scales.indices.contains(i) ? colors.scales[i] ?? shell : shell },
+                    set: { c in
+                        while colors.scales.count <= i { colors.scales.append(nil) }
+                        colors.scales[i] = c
+                    }))
+            }
+        }
+    }
+
+    private var shell: Color { colors.shell ?? MossPalette.shellMid }
+
+    private func picker(_ title: String, _ key: WritableKeyPath<MossColors, Color?>, _ mid: Color) -> some View {
+        ColorPicker(title, selection: Binding(get: { colors[keyPath: key] ?? mid },
+                                              set: { colors[keyPath: key] = $0 }))
+    }
+
     private var smallSizes: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Small sizes").font(.headline)
@@ -131,11 +165,7 @@ struct MasterCanvas: View {
 
 /// The code rebuild: the painter drawing the rest frame.
 struct CodeCanvas: View {
-    var body: some View {
-        Canvas { ctx, size in
-            Painter.draw(.rest, in: ctx, size: size)
-        }
-    }
+    var body: some View { MossStill() }
 }
 
 #Preview {

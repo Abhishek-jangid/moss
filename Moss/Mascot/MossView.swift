@@ -11,13 +11,17 @@ struct MossView: View {
     var interactive = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.mossColors) private var colors
+    @Environment(\.self) private var env
 
     var body: some View {
-        GeometryReader { geo in
+        // Recoloured once per change, not per frame.
+        let palette = MossPalette(colors, in: env)
+        return GeometryReader { geo in
             TimelineView(.animation) { timeline in
                 Canvas { ctx, size in
                     let frame = rig.advance(to: timeline.date)
-                    Painter.draw(frame, in: ctx, size: size)
+                    Painter.draw(frame, in: ctx, size: size, palette: palette)
                 }
             }
             .contentShape(Rectangle())
@@ -64,19 +68,25 @@ struct MossView: View {
 /// A still Moss from a Frame: no rig, no clock. Used for share cards, widgets and the icon.
 struct MossStill: View {
     var frame: Frame = .rest
+    @Environment(\.mossColors) private var colors
+    @Environment(\.self) private var env
 
     var body: some View {
-        Canvas { ctx, size in
-            Painter.draw(frame, in: ctx, size: size)
+        let palette = MossPalette(colors, in: env)
+        return Canvas { ctx, size in
+            Painter.draw(frame, in: ctx, size: size, palette: palette)
         }
     }
 
     /// Renders a still to an image, as a share card or widget would.
     @MainActor
-    static func image(_ frame: Frame, width: CGFloat, background: Color = Palette.background) -> UIImage? {
+    /// The renderer has no surrounding environment, so the colours are passed in.
+    static func image(_ frame: Frame, width: CGFloat, background: Color = Palette.background,
+                      colors: MossColors = MossColors()) -> UIImage? {
         let view = MossStill(frame: frame)
             .frame(width: width, height: width / DesignSpace.aspect)
             .background(background)
+            .environment(\.mossColors, colors)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 3
         return renderer.uiImage
