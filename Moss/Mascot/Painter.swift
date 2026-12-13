@@ -124,14 +124,20 @@ enum Painter {
                 shaded(h, head, p.head)
                 h.blendMode = .destinationOut
                 h.fill(Path(CGRect(x: 0, y: 0, width: 1000, height: 1000)),
-                       with: .linearGradient(Gradient(colors: [.clear, .black]),
-                                             startPoint: Geometry.neckFadeFrom, endPoint: Geometry.neckFadeTo))
+                       with: .linearGradient(neckFade, startPoint: Geometry.neckFadeFrom, endPoint: Geometry.neckFadeTo))
             }
             var onHead = layer
             onHead.clip(to: head)
             face(onHead, f)
         }
     }
+
+    /// What erases the neck across the fade band: the neck keeps (1 - t)², so its rounded end,
+    /// in the band's second half, is nearly gone instead of showing its edge.
+    static let neckFade = Gradient(stops: (0...10).map { i in
+        let t = Double(i) / 10
+        return .init(color: .black.opacity(1 - (1 - t) * (1 - t)), location: t)
+    })
 
     /// The shell, then its four plates: rounded hexagons, each evenly lighter.
     static func shell(_ c: GraphicsContext, _ p: MossPalette, tuck: CGFloat = 0) {
